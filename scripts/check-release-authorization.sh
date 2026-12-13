@@ -3,8 +3,8 @@
 # release PR merged to main. Approval is checked at tag time so this gate
 # remains fail-closed even when classic branch protection is unavailable.
 set -euo pipefail
-source_file="\${1:?version source required}"
-: "\${GH_REPO:?}" "\${GITHUB_SHA:?}"
+source_file="${1:?version source required}"
+: "${GH_REPO:?}" "${GITHUB_SHA:?}"
 if [[ "$source_file" == rivet.rktd ]]; then
   version="$(sed -nE 's/^[[:space:]]*\(version \. "([0-9]+\.[0-9]+\.[0-9]+)"\).*/\1/p' "$source_file")"
 else
