@@ -153,15 +153,29 @@ public static class MovebitVisualProbe {
       [uint32]$hostPid=0
       [void][MovebitVisualProbe]::GetWindowThreadProcessId($hostHwnd,[ref]$hostPid)
       if($hostPid -ne $process.Id){throw 'Quit smoke: wrong host HWND'}
-      function Request-Quit {
-        if(-not [MovebitVisualProbe]::PostMessage($hostHwnd,0x111,[UIntPtr]12,[IntPtr]::Zero)){throw 'Could not dispatch tray Exit command'}
-        [void](Wait-Until 'WinUI quit warning' { Contains-Text $window 'You will no longer receive reminders after quitting.' } 20)
-      }
       function Find-QuitButton([string]$Name) {
         $nameCondition=[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,$Name)
         $buttonCondition=[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::Button)
         $both=[System.Windows.Automation.AndCondition]::new($nameCondition,$buttonCondition)
         $window.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$both)
+      }
+      function Request-Quit {
+        if(-not [MovebitVisualProbe]::PostMessage($hostHwnd,0x111,[UIntPtr]12,[IntPtr]::Zero)){throw 'Could not dispatch tray Exit command'}
+        # UIA can expose a ContentDialog as soon as its XAML tree is created,
+        # before the opening animation has painted it. Wait for an on-screen,
+        # actionable button and a non-empty rectangle before taking evidence.
+        $cancel=Wait-Until 'visible WinUI quit dialog' {
+          if(-not (Contains-Text $window 'You will no longer receive reminders after quitting.')) { return $null }
+          $button=Find-QuitButton 'Cancel'
+          if($null -eq $button -or $button.Current.IsOffscreen -or -not $button.Current.IsEnabled) { return $null }
+          $rect=$button.Current.BoundingRectangle
+          $screen=[System.Windows.Forms.SystemInformation]::VirtualScreen
+          if($rect.Width -le 0 -or $rect.Height -le 0 -or
+             $rect.Left -lt $screen.Left -or $rect.Top -lt $screen.Top -or
+             $rect.Right -gt $screen.Right -or $rect.Bottom -gt $screen.Bottom) { return $null }
+          return $button
+        } 20
+        Start-Sleep -Milliseconds 350
       }
       function Invoke-QuitButton([string]$Name) {
         $button=Wait-Until "WinUI dialog button $Name" { Find-QuitButton $Name } 10
