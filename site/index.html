@@ -208,7 +208,7 @@
                 <h2 class="kit-h2" data-i18n="feat.title">日常真正需要的细节，也已经补齐。</h2>
                 <div class="kit-grid kit-grid--3" style="margin-top: 44px;">
                     <article class="kit-card"><span class="kit-card-icon" aria-hidden="true">⊕</span><h3 data-i18n="feat.f1.title">一个沐比，一条邀请</h3><p data-i18n="feat.f1.body">久坐、喝水、护眼到点合并进同一条邀请，含义一个不丢；沐比只出现在指针所在的那台显示器上，不缺席，也不堆积。</p></article>
-                    <article class="kit-card"><span class="kit-card-icon" aria-hidden="true">👀</span><h3 data-i18n="feat.f2.title">护眼与微休息</h3><p data-i18n="feat.f2.body">20 秒护眼卡走三个状态：邀请、倒计时、结束。点「开始」才计时；时间到了也只是提示——不点托盘里的「做到了」，就不算完成。</p></article>
+                    <article class="kit-card"><span class="kit-card-icon" aria-hidden="true">👀</span><h3 data-i18n="feat.f2.title">护眼与微休息</h3><p data-i18n="feat.f2.body">20 秒护眼卡走三个状态：邀请、倒计时、结束。点「开始」才计时；时间到了也只是提示——只有明确点击「做到了」才算完成。</p></article>
                     <article class="kit-card"><span class="kit-card-icon" aria-hidden="true">H₂O</span><h3 data-i18n="feat.f3.title">喝水提醒</h3><p data-i18n="feat.f3.body">独立周期。到点时沐比举起小蓝杯，把「喝点水吧」亲自送到你眼前，等你回应。</p></article>
                     <article class="kit-card"><span class="kit-card-icon" aria-hidden="true">7d</span><h3 data-i18n="feat.f4.title">7/30 天工作历史</h3><p data-i18n="feat.f4.body">每日活跃分钟与提醒次数保存在本机，7/30 天图表随时切换，历史保留 370 天；首日打开就是诚实的 0 分钟与「暂无」，绝不用假数据填满。</p></article>
                     <article class="kit-card"><span class="kit-card-icon" aria-hidden="true">◫</span><h3 data-i18n="feat.f5.title">工作模式洞察</h3><p data-i18n="feat.f5.body">最活跃日、最长连续、近 30 天日均，再加一句汇总；数据不足时直说「暂无」，不编造结论。</p></article>
@@ -290,7 +290,7 @@
                 </div>
                 <p class="dl-note" data-i18n="dl.note">每个 Release 都提供统一的 SHA256SUMS 校验文件，以及独立签名的 update-manifest.json 更新清单。升级时请遵循当前安装渠道的官方更新步骤，勿直接覆盖仍在运行的软件。</p>
                 <p class="dl-all"><a class="kit-btn kit-btn--ghost" href="https://github.com/turlamai/movebit/releases" target="_blank" rel="noopener"><span data-i18n="dl.notes">全部格式、版本说明与校验值</span><span aria-hidden="true">↗</span></a></p>
-                <div class="dl-warning"><strong data-i18n="dl.warn.strong">未签名构建：</strong><span data-i18n="dl.warn.body">当前 GitHub 二进制文件尚未进行代码签名或 macOS 公证，因此 Windows SmartScreen 或 macOS Gatekeeper 可能提示警告。在签名分发完成前，MoveBit 会明确说明这一点。</span></div>
+                <div class="dl-warning"><strong data-i18n="dl.warn.strong">签名与校验：</strong><span data-i18n="dl.warn.body">稳定版 macOS 发布要求 Developer ID 签名及公证；Windows 构建可能显示 SmartScreen 提示。请核对发布来源与校验值，不要关闭系统级安全保护。</span></div>
             </div>
         </section>
 
@@ -333,7 +333,7 @@
                     <details><summary data-i18n="faq.q3">还有全屏强制休息吗？</summary><p data-i18n="faq.a3">不强制全屏休息。提醒以沐比身边的小邀请或应用内休息卡呈现，不抢键盘焦点。</p></details>
                     <details><summary data-i18n="faq.q4">MoveBit 会记录我输入或点击了什么吗？</summary><p data-i18n="faq.a4">不会。空闲检测模块只向操作系统询问距离上次用户输入过去了多久；提醒逻辑需要空闲时长，而不是按键、文档或点击内容。</p></details>
                     <details><summary data-i18n="faq.q6">需要另外安装别的运行时吗？</summary><p data-i18n="faq.a6">使用打包 Release 时不需要。MoveBit 自带所需的一切，Racket 运行时静态链接进应用。</p></details>
-                    <details><summary data-i18n="faq.q7">为什么 Windows 或 macOS 可能对下载文件发出警告？</summary><p data-i18n="faq.a7">当前社区构建尚未签名。代码签名 / 公证属于额外的发布者身份信号，也是下一项重要的分发体验改进。</p></details>
+                    <details><summary data-i18n="faq.q7">为什么 Windows 或 macOS 可能对下载文件发出警告？</summary><p data-i18n="faq.a7">开发验收包与稳定版的签名要求不同；稳定版 macOS 要求签名和公证，Windows 仍可能出现发布者身份提示。请核对来源与校验值。</p></details>
                 </div>
             </div>
         </section>
@@ -503,7 +503,7 @@
     "feat.f1.title": "一个沐比，一条邀请",
     "feat.f1.body": "久坐、喝水、护眼到点合并进同一条邀请，含义一个不丢；沐比只出现在指针所在的那台显示器上，不缺席，也不堆积。",
     "feat.f2.title": "护眼与微休息",
-    "feat.f2.body": "20 秒护眼卡走三个状态：邀请、倒计时、结束。点「开始」才计时；时间到了也只是提示——不点托盘里的「做到了」，就不算完成。",
+    "feat.f2.body": "20 秒护眼卡走三个状态：邀请、倒计时、结束。点「开始」才计时；时间到了也只是提示——只有明确点击「做到了」才算完成。",
     "feat.f3.title": "喝水提醒",
     "feat.f3.body": "独立周期。到点时沐比举起小蓝杯，把「喝点水吧」亲自送到你眼前，等你回应。",
     "feat.f4.title": "7/30 天工作历史",
@@ -553,8 +553,8 @@
     "dl.menu-note": "移动端与未知平台请前往 Releases 页面选取对应安装包。",
     "dl.note": "每个 Release 都提供统一的 SHA256SUMS 校验文件，以及独立签名的 update-manifest.json 更新清单。升级时请遵循当前安装渠道的官方更新步骤，勿直接覆盖仍在运行的软件。",
     "dl.notes": "全部格式、版本说明与校验值",
-    "dl.warn.strong": "未签名构建：",
-    "dl.warn.body": "当前 GitHub 二进制文件尚未进行代码签名或 macOS 公证，因此 Windows SmartScreen 或 macOS Gatekeeper 可能提示警告。在签名分发完成前，MoveBit 会明确说明这一点。",
+    "dl.warn.strong": "签名与校验：",
+    "dl.warn.body": "稳定版 macOS 发布要求 Developer ID 签名及公证；Windows 构建可能显示 SmartScreen 提示。请核对发布来源与校验值，不要关闭系统级安全保护。",
     "faq.title": "安装之前，值得先说清楚的问题。",
     "faq.q1": "选安装版还是便携版？",
     "faq.a1": "日常长期使用推荐安装版：Windows MSI 或 macOS DMG。它给 MoveBit 一个稳定的位置、开始菜单/启动台入口和标准卸载。临时使用、U 盘、受管电脑不希望安装，或者你偏爱便携软件时再选便携 ZIP。",
@@ -567,7 +567,7 @@
     "faq.q6": "需要另外安装别的运行时吗？",
     "faq.a6": "使用打包 Release 时不需要。MoveBit 自带所需的一切，Racket 运行时静态链接进应用。",
     "faq.q7": "为什么 Windows 或 macOS 可能对下载文件发出警告？",
-    "faq.a7": "当前社区构建尚未签名。代码签名 / 公证属于额外的发布者身份信号，也是下一项重要的分发体验改进。",
+    "faq.a7": "开发验收包与稳定版的签名要求不同；稳定版 macOS 要求签名和公证，Windows 仍可能出现发布者身份提示。请核对来源与校验值。",
     "cta.title": "椅子不算健身计划。",
     "cta.body": "MoveBit 在你工作时保持安静，到点由沐比送上一句明确的健康建议——看一眼就懂，做不做由你；升级与启动的麻烦也从日常里拿掉了。",
     "cta.get": "获取 MoveBit",
@@ -656,7 +656,7 @@
     "feat.f1.title": "One Mubi, one invitation",
     "feat.f1.body": "Due stand, water and eye cues merge into the same open invitation, losing nothing on the way; Mubi appears on the display your pointer is on — never absent, never stacked.",
     "feat.f2.title": "Eye rest & micro-breaks",
-    "feat.f2.body": "The 20-second eye-rest card moves through three states: invitation, countdown, finished. The timer starts only when you press Start; when it ends, that is all it says — nothing counts as done until you pick Done in the tray.",
+    "feat.f2.body": "The 20-second eye-rest card moves through three states: invitation, countdown, finished. The timer starts only when you press Start; when it ends, that is all it says — nothing counts as done until you explicitly choose Done.",
     "feat.f3.title": "Water reminders",
     "feat.f3.body": "An independent cycle. When it's due, Mubi raises a little blue cup and brings \"drink some water\" right to you — and waits for your answer.",
     "feat.f4.title": "7/30-day history",
@@ -706,8 +706,8 @@
     "dl.menu-note": "On mobile or unknown platforms, pick the right package from the Releases page.",
     "dl.note": "Every Release includes a verified SHA256SUMS and an independently signed update-manifest.json feed. Follow the supported update procedure for your installation channel; do not overwrite a running app.",
     "dl.notes": "All formats, release notes & checksums",
-    "dl.warn.strong": "Unsigned builds:",
-    "dl.warn.body": "current GitHub binaries are not code-signed or notarized, so Windows SmartScreen or macOS Gatekeeper may show a warning. MoveBit states this plainly until signed distribution is added.",
+    "dl.warn.strong": "Signing and checksums:",
+    "dl.warn.body": "stable macOS releases require Developer ID signing and notarization; Windows builds may show SmartScreen warnings. Verify release provenance and checksums without disabling system-wide protections.",
     "faq.title": "The questions worth answering before install.",
     "faq.q1": "Installer or portable archive?",
     "faq.a1": "For normal daily use, choose the installer: the Windows MSI or the macOS DMG. It gives MoveBit a stable location, Start-menu/Launchpad launch and normal uninstall support. Choose the portable ZIP for temporary use, USB drives, managed machines where installation is undesirable, or if you simply prefer portable apps.",
@@ -720,7 +720,7 @@
     "faq.q6": "Do I need to install anything else first?",
     "faq.a6": "No for packaged releases. MoveBit bundles everything it needs — the Racket runtime is statically linked into the app.",
     "faq.q7": "Why might Windows or macOS warn about the download?",
-    "faq.a7": "The current community builds are unsigned. Signing/notarization is an additional publisher-identity signal and remains the next major distribution improvement.",
+    "faq.a7": "Development QA packages and stable releases have different signing requirements. Stable macOS releases require signing and notarization; Windows may still show publisher-identity warnings. Verify provenance and checksums.",
     "cta.title": "Your chair is not a workout plan.",
     "cta.body": "MoveBit stays quiet while you work and, when a cycle is due, Mubi delivers one clear health suggestion — readable at a glance, yours to act on. Startup and upgrade friction stays out of your way.",
     "cta.get": "Get MoveBit",
