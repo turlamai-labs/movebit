@@ -54,6 +54,27 @@ jobs:
         run: |
           python scripts/acceptance/check-windows-package-icon.py --evidence .rivet/acceptance/windows/release-icon.json
           if ($LASTEXITCODE -ne 0) { throw 'Windows MSI/portable icon verification failed' }
+      # Retain only release-PR QA payloads; these are not signed update releases.
+      - name: Stage verified Windows QA packages
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'release/v')
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(tr -d '[:space:]' < VERSION)"
+          mkdir -p .rivet/candidate
+          for suffix in msi zip; do
+            file="movebit-$version-windows-x64.$suffix"
+            test -s "dist/$file"
+            cp "dist/$file" .rivet/candidate/
+          done
+          (cd .rivet/candidate && sha256sum movebit-*.msi movebit-*.zip > SHA256SUMS && sha256sum --check SHA256SUMS)
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'release/v')
+        with:
+          name: movebit-qa-windows-x64
+          path: .rivet/candidate/
+          if-no-files-found: error
+          retention-days: 14
       - uses: actions/upload-artifact@v7
         if: always()
         with: {name: movebit-acceptance-windows, path: .rivet/acceptance/, if-no-files-found: warn}
@@ -73,6 +94,29 @@ jobs:
         with: {version: '9.3', architecture: '${{ matrix.arch }}', distribution: full, variant: CS}
       - run: raco pkg install --auto --no-docs "https://github.com/turlamai/rivet.git#${RIVET_PIN}"
       - run: raco rivet acceptance --json
+      # Archive the accepted ad-hoc-signed app with framework symlinks intact.
+      - name: Stage macOS QA archive (ad-hoc, not notarized)
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'release/v')
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(tr -d '[:space:]' < VERSION)"
+          mkdir -p .rivet/candidate
+          archive=".rivet/candidate/movebit-$version-macos-${{ matrix.arch }}-qa.zip"
+          test -d dist/movebit.app
+          /usr/bin/ditto -c -k --norsrc --keepParent dist/movebit.app "$archive"
+          scratch="$(mktemp -d)"
+          trap 'rm -rf "$scratch"' EXIT
+          /usr/bin/ditto -x -k "$archive" "$scratch"
+          codesign --verify --deep --strict "$scratch/movebit.app"
+          (cd .rivet/candidate && shasum -a 256 *.zip > SHA256SUMS && shasum -a 256 --check SHA256SUMS)
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'release/v')
+        with:
+          name: movebit-qa-macos-${{ matrix.arch }}
+          path: .rivet/candidate/
+          if-no-files-found: error
+          retention-days: 14
       - uses: actions/upload-artifact@v7
         if: always()
         with: {name: 'movebit-acceptance-macos-${{ matrix.arch }}', path: .rivet/acceptance/, if-no-files-found: warn}
