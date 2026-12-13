@@ -9,6 +9,7 @@ on:
 permissions:
   contents: write
   actions: write
+  pull-requests: read
 
 concurrency:
   group: version-release-main
@@ -22,6 +23,14 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      - name: Verify exact merged release PR authorization
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/check-release-authorization.sh "VERSION"
       - name: Validate approval, version and signing configuration
         env:
           RELEASE_APPROVED: ${{ vars.MOVEBIT_STABLE_RELEASE_APPROVED }}
