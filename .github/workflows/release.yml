@@ -17,7 +17,7 @@ env:
   # v0.17.0 release commit. Family policy: rivet is consumed as a package
   # (this pin install), never as a linked source checkout — keeps local
   # and release builds reproducible against one revision.
-  RIVET_PIN: 0db8b76396f70dde6d0a9c7935a0bd91d8c066f3
+  RIVET_PIN: f9773fd35c8baecec0b27203b1cb31d8b59bda88
 jobs:
   validate:
     name: Validate release tag
@@ -26,13 +26,16 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - name: Verify exact merged release PR authorization
+      - name: Verify exact merged release PR authorization and approval
         if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-rc.')
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          RELEASE_APPROVED: ${{ vars.MOVEBIT_STABLE_RELEASE_APPROVED }}
         shell: bash
         run: |
+          set -euo pipefail
+          [[ "$RELEASE_APPROVED" == true ]] || { echo "::error::MOVEBIT_STABLE_RELEASE_APPROVED must be true"; exit 1; }
           bash scripts/check-release-authorization.sh "VERSION"
           for workflow in ci.yml acceptance.yml; do
             count="$(gh api "repos/$GH_REPO/actions/workflows/$workflow/runs?event=push&head_sha=$GITHUB_SHA&per_page=100" --jq '[.workflow_runs[] | select(.head_branch=="main" and .conclusion=="success" and .status=="completed")] | length')"
@@ -271,6 +274,14 @@ jobs:
           if (-not $p.WaitForExit(240000)) { $p.Kill() }
           Get-Content dump-out.txt | Select-Object -Last 200
           exit 0
+
+      - name: Verify actual portable and installer icon resources
+        shell: pwsh
+        run: |
+          python scripts/acceptance/test-windows-package-icon.py
+          if ($LASTEXITCODE -ne 0) { throw 'Windows icon verification fixtures failed' }
+          python scripts/acceptance/check-windows-package-icon.py --evidence .rivet/acceptance/windows/release-icon.json
+          if ($LASTEXITCODE -ne 0) { throw 'Windows release icon verification failed' }
 
       - name: Collect MSI + portable zip + checksums
         run: |

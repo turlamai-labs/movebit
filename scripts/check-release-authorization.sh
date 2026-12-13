@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Release intent is a reviewed same-repository release PR merged to main.
-# The merged release PR is the explicit authorization; branch protection is an additional safeguard.
+# Release intent requires a same-repository release PR merged to main.
+# Workflows separately require the existing stable-release approval variable.
+# A merged PR is necessary, but does not replace independent approval.
 set -euo pipefail
 source_file="${1:?version source required}"
 : "${GH_REPO:?}" "${GITHUB_SHA:?}"
