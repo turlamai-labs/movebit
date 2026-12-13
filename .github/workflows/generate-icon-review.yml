@@ -1,0 +1,45 @@
+# Temporary, read-only feature-branch helper. Remove after committing generated icons.
+name: Generate neutral icon review assets
+on:
+  pull_request:
+    paths: ['scripts/gen-app-icons.sh', '.github/workflows/generate-icon-review.yml']
+permissions:
+  contents: read
+jobs:
+  render:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'design/neutral-brand-icons'
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Install icon rendering tools
+        run: |
+          command -v rsvg-convert >/dev/null || brew install librsvg
+          command -v jq >/dev/null || brew install jq
+      - name: Render shared icon containers
+        run: |
+          bash scripts/gen-app-icons.sh
+          node scripts/gen-windows-icon.mjs --check
+      - name: Export generated public assets with hashes
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib
+          from pathlib import Path
+          for name in ('movebit.icns', 'icon.ico'):
+              data = Path('assets', name).read_bytes()
+              encoded = base64.b64encode(data).decode('ascii')
+              print(f'ICON_SHA256 {name} {hashlib.sha256(data).hexdigest()} {len(data)}')
+              for i in range(0,len(encoded),3000):
+                  print(f'ICON_PAYLOAD {name} {i//3000:05d} {encoded[i:i+3000]}')
+          PY
+      - uses: actions/upload-artifact@v7
+        with:
+          name: neutral-brand-icons
+          path: |
+            assets/movebit.icns
+            assets/icon.ico
+          if-no-files-found: error
+          retention-days: 7

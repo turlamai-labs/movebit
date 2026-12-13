@@ -268,6 +268,31 @@ private struct MubiShape: Shape {
     }
 }
 
+/// Static, background-free brand mark for native confirmation dialogs.
+struct MubiDialogMark: View {
+    private let scale: CGFloat = 0.4
+
+    var body: some View {
+        ZStack {
+            ForEach([MubiArt.finLeft, MubiArt.finRight], id: \.self) { path in
+                MubiShape(d: path).fill(MubiArt.fin)
+                    .overlay(MubiShape(d: path).stroke(MubiArt.ink.opacity(0.24), lineWidth: 0.65))
+            }
+            MubiShape(d: MubiArt.body)
+                .fill(LinearGradient(colors: [MubiArt.bodyLight, MubiArt.bodyBase, MubiArt.bodyDeep],
+                                     startPoint: .topLeading, endPoint: .bottomTrailing))
+                .overlay(MubiShape(d: MubiArt.body).stroke(MubiArt.ink.opacity(0.24), lineWidth: 0.65))
+            ForEach([MubiArt.eyeLeft, MubiArt.eyeRight], id: \.x) { eye in
+                Ellipse().fill(MubiArt.ink)
+                    .frame(width: 6 * scale, height: 7.2 * scale)
+                    .position(x: eye.x * scale, y: eye.y * scale)
+            }
+        }
+        .frame(width: MubiArt.canvas.width * scale, height: MubiArt.canvas.height * scale)
+        .accessibilityHidden(true)
+    }
+}
+
 /// The character, its occasional caption and its props — one accessibility
 /// element labelled by the a11y pat contract.
 struct MubiCharacterView: View {

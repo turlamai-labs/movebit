@@ -14,7 +14,9 @@ run_case() (
   data="$(mktemp -d "$output/data.XXXXXX")"
   home="$(mktemp -d "$output/home.XXXXXX")"
   racket "$repo/scripts/acceptance/profile.rkt" "$seed" "$data"
-HOME="$home" MOVEBIT_DATA_DIR="$data" MOVEBIT_BOOTSTRAP_DIR="$data" MOVEBIT_ACCEPTANCE=1 MOVEBIT_VIRTUAL_CLOCK=1 MOVEBIT_TICK_INTERVAL_SECONDS=1 "$app" >"$output/application.log" 2>&1 & app_pid=$!
+  confirm_quit=0
+  if [[ "${1:-}" == "--quit-only" ]]; then confirm_quit=1; fi
+HOME="$home" MOVEBIT_DATA_DIR="$data" MOVEBIT_BOOTSTRAP_DIR="$data" MOVEBIT_ACCEPTANCE=1 MOVEBIT_ACCEPTANCE_CONFIRM_QUIT="$confirm_quit" MOVEBIT_VIRTUAL_CLOCK=1 MOVEBIT_TICK_INTERVAL_SECONDS=1 "$app" >"$output/application.log" 2>&1 & app_pid=$!
 # Preserve the original failure and bound cleanup even if AppKit ignores TERM.
 # Forced termination is failure cleanup only, never acceptance evidence.
 cleanup(){
@@ -45,3 +47,6 @@ wait "$app_pid";trap - EXIT
 run_case "$root" seed
 mkdir -p "$root/zh"
 run_case "$root/zh" seed-zh --about-zh-only
+
+mkdir -p "$root/quit"
+run_case "$root/quit" seed --quit-only

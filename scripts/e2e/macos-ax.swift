@@ -64,6 +64,37 @@ do{
   guard AXIsProcessTrusted() else{throw E.failure("accessibility unavailable")}
   eprint("step: windows")
   let windows:[AXUIElement]=try wait{let ws=liveWindows();return (ws.isEmpty == false) ? ws : nil}
+  if a.contains("--quit-only") {
+    let running = try wait { NSRunningApplication(processIdentifier: pid) }
+    func quitWindow() -> AXUIElement? {
+      liveWindows().first { contains($0,"You will no longer receive reminders after quitting.")
+        && find($0,"Cancel","AXButton").contains { label($0) == "Cancel" }
+        && find($0,"Quit MoveBit","AXButton").contains { label($0) == "Quit MoveBit" } }
+    }
+    try require(running.terminate(),"native quit requested")
+    let alert = try wait { quitWindow() }
+    _ = try wait {
+      guard let frame = axFrame(alert), CGDisplayBounds(CGMainDisplayID()).insetBy(dx: -1,dy: -1).contains(frame)
+      else { return nil as Bool? }
+      return true
+    }
+    Thread.sleep(forTimeInterval: 0.35)
+    try JSONSerialization.data(withJSONObject:snap(alert),options:.prettyPrinted)
+      .write(to:out.appendingPathComponent("quit-accessibility.json"))
+    let capture = Process()
+    capture.executableURL = URL(fileURLWithPath:"/usr/sbin/screencapture")
+    capture.arguments = ["-x",out.appendingPathComponent("quit-confirmation.png").path]
+    try capture.run()
+    capture.waitUntilExit()
+    try require(capture.terminationStatus == 0,"quit confirmation screenshot captured")
+    try require(pressFirst(alert,"Cancel","AXButton"),"quit cancellation pressable")
+    _ = try wait { quitWindow() == nil && !running.isTerminated ? true : nil }
+    try require(running.terminate(),"native quit requested again after cancellation")
+    let second = try wait { quitWindow() }
+    try require(pressFirst(second,"Quit MoveBit","AXButton"),"confirmed quit pressable")
+    eprint("step: actual quit dialog captured; cancelled; confirmed")
+    exit(0)
+  }
   if a.contains("--about-zh-only") {
     let main = try wait { liveWindows().first { contains($0,"今日活跃") } }
     try require(str(main,kAXTitleAttribute) == "MoveBit","native window title is MoveBit")
