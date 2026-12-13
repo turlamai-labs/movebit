@@ -1,6 +1,6 @@
 #hasheq((name . "movebit")
         (display-name . "MoveBit")
-        (version . "0.1.3")
+        (version . "0.1.4")
         (build . 1)
         (identifier . "site.jrtx.movebit")
         (release-channel . stable)

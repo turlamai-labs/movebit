@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.1.4]
+
+### Changed
+
+- Align the macOS About page with Windows: consistent information hierarchy, native auto-update switch, update status and actual data location.
+- Use a compact macOS menu-bar status item and update its icon in place when reminders or quiet mode change.
+- Use a native WinUI confirmation dialog when quitting on Windows, including restoring a hidden main window for confirmation.
+
+### Verification
+
+- Exercise both Chinese and English About pages and the actual auto-update setting on macOS.
+- Verify the packaged Windows executable, portable ZIP and MSI icon resources against the shared ICO before release.
+- Capture the fully rendered Windows quit dialog and test cancel, repeated exit requests and confirmed quit.
+
 ## [0.1.3]
 
 Release candidate — publication remains subject to the exact-commit release gate and manual qualification.
