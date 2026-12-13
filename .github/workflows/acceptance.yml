@@ -11,7 +11,7 @@ env:
   # Exact rivet pin, in lockstep with ci.yml and release.yml: the v0.17.0
   # release commit (recursive (List <Enum>) wire decoding — movebit issue
   # #151 / rivet #480).
-  RIVET_PIN: 0db8b76396f70dde6d0a9c7935a0bd91d8c066f3
+  RIVET_PIN: f9773fd35c8baecec0b27203b1cb31d8b59bda88
 concurrency:
   # Superseded PR runs may be cancelled; main checks must finish for each SHA.
   group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
@@ -43,6 +43,17 @@ jobs:
       - name: Require visible native Windows companion and idle pat smoke
         shell: pwsh
         run: pwsh -File scripts/e2e/e2e-windows.ps1 -Visual -InteractiveSmoke
+      - name: Install WiX (v5; same installer toolchain as release)
+        run: dotnet tool install --global wix --version 5.0.2
+        shell: bash
+      - name: Build release-shaped Windows MSI and portable update
+        run: raco rivet release --development --without-updates
+        shell: bash
+      - name: Verify actual MSI and portable update icon resources
+        shell: pwsh
+        run: |
+          python scripts/acceptance/check-windows-package-icon.py --evidence .rivet/acceptance/windows/release-icon.json
+          if ($LASTEXITCODE -ne 0) { throw 'Windows MSI/portable icon verification failed' }
       - uses: actions/upload-artifact@v7
         if: always()
         with: {name: movebit-acceptance-windows, path: .rivet/acceptance/, if-no-files-found: warn}
