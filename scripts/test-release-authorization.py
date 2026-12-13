@@ -1,7 +1,7 @@
 """Offline release-authorization contract tests with real Git history.
 
 The gh stub supplies the post-jq API output. These tests exercise the shell
-gate, not GitHub's availability or branch protection configuration.
+gate, not GitHub's availability or repository branch-protection settings.
 """
 import os
 from pathlib import Path
@@ -12,22 +12,34 @@ import unittest
 
 GATE = Path(__file__).resolve().with_name("check-release-authorization.sh")
 REPO = "turlamai/movebit"
+REVIEWER = "independent-reviewer"
+AUTHOR = "release-author"
 
 GH_STUB = """#!/usr/bin/env python3
 import os
 import sys
 
-if len(sys.argv) != 6 or sys.argv[1:3] != ["api", "--paginate"] or sys.argv[4] != "--jq":
+args = sys.argv[1:]
+if not args or args[0] != "api":
     sys.exit(2)
-endpoint = sys.argv[3]
+endpoint = next((item for item in args[1:] if not item.startswith("--")), "")
+fail = os.environ.get("FIXTURE_API_FAIL", "")
 if endpoint == f"repos/{os.environ['GH_REPO']}/commits/{os.environ['GITHUB_SHA']}/pulls?per_page=100":
-    if os.environ.get("FIXTURE_API_FAIL") == "pulls":
+    if fail == "pulls":
         sys.exit(1)
     print(os.environ["FIXTURE_ROWS"], end="")
 elif endpoint == f"repos/{os.environ['GH_REPO']}/pulls/42/files?per_page=100":
-    if os.environ.get("FIXTURE_API_FAIL") == "files":
+    if fail == "files":
         sys.exit(1)
     print(os.environ["FIXTURE_FILES"], end="")
+elif endpoint == f"repos/{os.environ['GH_REPO']}/pulls/42":
+    if fail == "metadata":
+        sys.exit(1)
+    print(os.environ["FIXTURE_METADATA"], end="")
+elif endpoint == f"repos/{os.environ['GH_REPO']}/pulls/42/reviews?per_page=100":
+    if fail == "reviews":
+        sys.exit(1)
+    print(os.environ["FIXTURE_REVIEWS"], end="")
 else:
     sys.exit(2)
 """
@@ -61,6 +73,8 @@ class ReleaseAuthorizationTests(unittest.TestCase):
             "GITHUB_SHA": self.sha,
             "FIXTURE_ROWS": self.row(),
             "FIXTURE_FILES": "VERSION\nrivet.rktd\nCHANGELOG.md\n",
+            "FIXTURE_METADATA": f"{self.sha}\t{AUTHOR}\n",
+            "FIXTURE_REVIEWS": self.review(REVIEWER, "APPROVED", self.sha),
             "FIXTURE_API_FAIL": "",
         })
 
@@ -69,6 +83,9 @@ class ReleaseAuthorizationTests(unittest.TestCase):
 
     def row(self, number="42", sha=None, target="main", branch="release/v0.1.4", repo=REPO):
         return "\t".join((number, sha or self.sha, target, branch, repo)) + "\n"
+
+    def review(self, user, state, commit=None, submitted="2026-12-12T12:00:00Z"):
+        return "\t".join((user, state, submitted, commit or self.sha)) + "\n"
 
     def gate(self, **changes):
         return subprocess.run(
@@ -81,10 +98,10 @@ class ReleaseAuthorizationTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertNotIn("Authorized release PR", result.stdout)
 
-    def test_exact_release_merge(self):
+    def test_exact_release_merge_with_current_approval(self):
         result = self.gate()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("Authorized release PR #42 for v0.1.4", result.stdout)
+        self.assertIn("approved by a non-author reviewer", result.stdout)
 
     def test_unrelated_associated_pr_is_ignored(self):
         result = self.gate(FIXTURE_ROWS=self.row(number="99", branch="feature") + self.row())
@@ -125,6 +142,32 @@ class ReleaseAuthorizationTests(unittest.TestCase):
     def test_nonstable_version(self):
         self.version.write_text("0.1.4-rc.1\n")
         self.rejects()
+
+    def test_missing_approval(self):
+        self.rejects(FIXTURE_REVIEWS="")
+
+    def test_self_approval_is_not_authorization(self):
+        self.rejects(FIXTURE_REVIEWS=self.review(AUTHOR, "APPROVED"))
+
+    def test_stale_approval_does_not_cover_current_head(self):
+        self.rejects(FIXTURE_REVIEWS=self.review(REVIEWER, "APPROVED", "a" * 40))
+
+    def test_later_changes_requested_supersedes_approval(self):
+        reviews = self.review(REVIEWER, "APPROVED", submitted="2026-12-12T12:00:00Z")
+        reviews += self.review(REVIEWER, "CHANGES_REQUESTED", submitted="2026-12-12T13:00:00Z")
+        self.rejects(FIXTURE_REVIEWS=reviews)
+
+    def test_later_approval_supersedes_changes_requested(self):
+        reviews = self.review(REVIEWER, "CHANGES_REQUESTED", submitted="2026-12-12T12:00:00Z")
+        reviews += self.review(REVIEWER, "APPROVED", submitted="2026-12-12T13:00:00Z")
+        result = self.gate(FIXTURE_REVIEWS=reviews)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_review_api_failure(self):
+        self.rejects(FIXTURE_API_FAIL="reviews")
+
+    def test_metadata_api_failure(self):
+        self.rejects(FIXTURE_API_FAIL="metadata")
 
 
 if __name__ == "__main__":
