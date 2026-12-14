@@ -551,8 +551,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationShouldTerminate(_ sender: NSApplication)
         -> NSApplication.TerminateReply {
+        let env = ProcessInfo.processInfo.environment
         if suppressTerminateConfirmation
-            || ProcessInfo.processInfo.environment["MOVEBIT_ACCEPTANCE"] == "1" {
+            || (env["MOVEBIT_ACCEPTANCE"] == "1" && env["MOVEBIT_ACCEPTANCE_CONFIRM_QUIT"] != "1") {
             return .terminateNow
         }
         model?.flushNowSync()
@@ -562,6 +563,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         alert.addButton(withTitle: L10n.t("dialog.cancel"))
         alert.addButton(withTitle: L10n.t("tray.exit"))
         alert.alertStyle = .informational
+        // AppKit otherwise inherits the full application-icon tile. Render
+        // the same static Mubi geometry on a transparent canvas instead.
+        alert.icon = MubiDialogMark.image() ?? NSImage(systemSymbolName: "leaf",
+                                                        accessibilityDescription: nil)
         NSApp.activate(ignoringOtherApps: true)
         let response = alert.runModal()
         return response == .alertSecondButtonReturn ? .terminateNow : .terminateCancel

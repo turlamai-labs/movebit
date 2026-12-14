@@ -161,3 +161,9 @@ body { text-autospace: normal; line-break: strict; }
 
 /* About: one compact card, same semantic rows as both native hosts. */
 .about-card{display:flex;flex-direction:column;gap:12px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}.about-card .setting{gap:8px;padding:0;border:0}.about-card .actions{margin:0;gap:16px}.about-card h3{font-size:14px}.about-card .od-field{min-width:0}
+
+/* The quit confirmation uses Mubi without the application-icon tile. */
+.quit-confirmation .dialog-mark{display:flex;justify-content:center;margin-bottom:12px;pointer-events:none}
+.quit-confirmation .dialog-mark .mubi{width:48px;height:56px;filter:none}
+.quit-confirmation h2,.quit-confirmation p{text-align:center}
+.quit-confirmation #dialogBody .actions{justify-content:center}
