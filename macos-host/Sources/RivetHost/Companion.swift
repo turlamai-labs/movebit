@@ -269,27 +269,61 @@ private struct MubiShape: Shape {
 }
 
 /// Static, background-free brand mark for native confirmation dialogs.
-struct MubiDialogMark: View {
-    private let scale: CGFloat = 0.4
-
-    var body: some View {
-        ZStack {
-            ForEach([MubiArt.finLeft, MubiArt.finRight], id: \.self) { path in
-                MubiShape(d: path).fill(MubiArt.fin)
-                    .overlay(MubiShape(d: path).stroke(MubiArt.ink.opacity(0.24), lineWidth: 0.65))
-            }
-            MubiShape(d: MubiArt.body)
-                .fill(LinearGradient(colors: [MubiArt.bodyLight, MubiArt.bodyBase, MubiArt.bodyDeep],
-                                     startPoint: .topLeading, endPoint: .bottomTrailing))
-                .overlay(MubiShape(d: MubiArt.body).stroke(MubiArt.ink.opacity(0.24), lineWidth: 0.65))
-            ForEach([MubiArt.eyeLeft, MubiArt.eyeRight], id: \.x) { eye in
-                Ellipse().fill(MubiArt.ink)
-                    .frame(width: 6 * scale, height: 7.2 * scale)
-                    .position(x: eye.x * scale, y: eye.y * scale)
-            }
+/// Draw directly into a CPU bitmap: SwiftUI ImageRenderer can require Metal,
+/// which is unavailable on some Intel/virtualized macOS desktops.
+@MainActor
+enum MubiDialogMark {
+    static func image() -> NSImage? {
+        let size: CGFloat = 64
+        let pixels = 128
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let context = CGContext(data: nil, width: pixels, height: pixels,
+                                      bitsPerComponent: 8, bytesPerRow: pixels * 4,
+                                      space: space,
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        else { return nil }
+        context.clear(CGRect(x: 0, y: 0, width: pixels, height: pixels))
+        // Canonical paths use a top-left coordinate system (120 x 140).
+        // Keep the original proportions on a transparent 64pt canvas.
+        context.translateBy(x: CGFloat(pixels) / 2, y: CGFloat(pixels) / 2)
+        context.scaleBy(x: 0.88, y: -0.88)
+        context.translateBy(x: -60, y: -67)
+        let ink = NSColor(MubiArt.ink).cgColor
+        let outline = ink.copy(alpha: 0.24) ?? ink
+        context.setLineWidth(1.35)
+        context.setLineJoin(.round)
+        for path in [MubiArt.finLeft, MubiArt.finRight] {
+            context.addPath(MubiPath.parse(path).cgPath)
+            context.setFillColor(NSColor(MubiArt.fin).cgColor)
+            context.setStrokeColor(outline)
+            context.drawPath(using: .fillStroke)
         }
-        .frame(width: MubiArt.canvas.width * scale, height: MubiArt.canvas.height * scale)
-        .accessibilityHidden(true)
+        let body = MubiPath.parse(MubiArt.body).cgPath
+        context.saveGState()
+        context.addPath(body)
+        context.clip()
+        let colors = [MubiArt.bodyLight, MubiArt.bodyBase, MubiArt.bodyDeep]
+            .map { NSColor($0).cgColor } as CFArray
+        if let gradient = CGGradient(colorsSpace: space, colors: colors,
+                                     locations: [0, 0.45, 1]) {
+            context.drawLinearGradient(gradient, start: CGPoint(x: 22, y: 14),
+                                       end: CGPoint(x: 94, y: 140),
+                                       options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+        } else {
+            context.setFillColor(NSColor(MubiArt.bodyBase).cgColor)
+            context.fill(CGRect(x: 0, y: 0, width: 120, height: 140))
+        }
+        context.restoreGState()
+        context.addPath(body)
+        context.setStrokeColor(outline)
+        context.strokePath()
+        context.setFillColor(ink)
+        for eye in [MubiArt.eyeLeft, MubiArt.eyeRight] {
+            context.fillEllipse(in: CGRect(x: eye.x - 3, y: eye.y - 3.6,
+                                           width: 6, height: 7.2))
+        }
+        guard let bitmap = context.makeImage() else { return nil }
+        return NSImage(cgImage: bitmap, size: NSSize(width: size, height: size))
     }
 }
 

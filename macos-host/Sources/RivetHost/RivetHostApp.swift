@@ -565,12 +565,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         alert.alertStyle = .informational
         // AppKit otherwise inherits the full application-icon tile. Render
         // the same static Mubi geometry on a transparent canvas instead.
-        let renderer = ImageRenderer(content: MubiDialogMark().frame(width: 64, height: 64))
-        renderer.scale = 2
-        if let mark = renderer.nsImage {
-            mark.size = NSSize(width: 64, height: 64)
-            alert.icon = mark
-        }
+        alert.icon = MubiDialogMark.image() ?? NSImage(systemSymbolName: "leaf",
+                                                        accessibilityDescription: nil)
         NSApp.activate(ignoringOtherApps: true)
         let response = alert.runModal()
         return response == .alertSecondButtonReturn ? .terminateNow : .terminateCancel

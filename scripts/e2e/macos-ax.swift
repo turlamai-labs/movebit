@@ -71,8 +71,10 @@ do{
         && find($0,"Cancel","AXButton").contains { label($0) == "Cancel" }
         && find($0,"Quit MoveBit","AXButton").contains { label($0) == "Quit MoveBit" } }
     }
+    eprint("step: request actual quit confirmation")
     try require(running.terminate(),"native quit requested")
     let alert = try wait { quitWindow() }
+    eprint("step: actual quit confirmation visible in AX")
     _ = try wait {
       guard let frame = axFrame(alert), CGDisplayBounds(CGMainDisplayID()).insetBy(dx: -1,dy: -1).contains(frame)
       else { return nil as Bool? }
