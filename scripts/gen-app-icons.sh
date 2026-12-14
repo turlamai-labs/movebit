@@ -43,14 +43,14 @@ SHADOW="$(jq -r '.colors["mubi.shadow"]' "$TOKENS")"
 # not carry it); same string as the Windows host embeds.
 LOWER_SHADE='M 16 96 C 24 118, 42 126, 60 126 C 80 126, 98 116, 105 94 C 100 116, 84 128, 60 128 C 38 128, 20 114, 16 96 Z'
 
-# ---- compose the app icon: water-blue squircle, Mubi front and center ----
+# ---- compose the app icon: warm stone squircle, Mubi front and center ----
 #
 # emit_icon_svg OUT TILE_XY TILE_SIZE TILE_RX CHAR_SCALE CHAR_TX CHAR_TY
 #                    SHEEN_CY SHEEN_RX SHEEN_RY
 #
 # CHAR_* and SHEEN_* are absolute canvas coordinates, scaled proportionally
-# from the macOS grid values so both variants frame the character alike
-# (the character sits low — icons read heavy at the bottom).
+# from the macOS grid values so all sizes frame the character alike.
+# Keep the face visually centered and the contact shadow inside the tile.
 emit_icon_svg() {
   local out="$1" txy="$2" size="$3" rx="$4" scale="$5" ctx="$6" cty="$7" \
         scy="$8" srx="$9" sry="${10}"
@@ -58,8 +58,8 @@ emit_icon_svg() {
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#8FCBFF"/>
-      <stop offset="1" stop-color="#4FA7EE"/>
+      <stop offset="0" stop-color="#9C8C7D"/>
+      <stop offset="1" stop-color="#72655A"/>
     </linearGradient>
     <linearGradient id="mubiBody" x1="0.18" y1="0.10" x2="0.78" y2="1.0">
       <stop offset="0" stop-color="$BODY_LIGHT"/>
@@ -102,8 +102,8 @@ SVG
 }
 
 # macOS grid: 824 content on a 1024 canvas, ~184 corner radius, character
-# at 4.6x translate(236 121).
-emit_icon_svg "$TMP/icon-macos.svg" 100 824 184 4.6 236 121 150 560 420
+# at 5.5x translate(182 160).
+emit_icon_svg "$TMP/icon-macos.svg" 100 824 184 5.5 182 160 150 560 420
 # ---- icns (macOS, Apple grid) ----
 mkdir -p "$TMP/icon.iconset"
 for spec in "16 icon_16x16" "32 icon_16x16@2x" "32 icon_32x32" "64 icon_32x32@2x" \

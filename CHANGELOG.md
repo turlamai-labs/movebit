@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Refresh the shared macOS and Windows application icon with a warm neutral background and larger original Mubi; remove the colored tile from the native macOS quit confirmation.
 - Align the macOS About page with Windows: consistent information hierarchy, native auto-update switch, update status and actual data location.
 - Use a compact macOS menu-bar status item and update its icon in place when reminders or quiet mode change.
 - Use a native WinUI confirmation dialog when quitting on Windows, including restoring a hidden main window for confirmation.
