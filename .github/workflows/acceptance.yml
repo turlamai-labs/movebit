@@ -86,9 +86,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {runner: macos-15, arch: arm64}
+          # Align Apple Silicon acceptance with the current GA release image.
+          # macos-15 jobs were repeatedly cancelled before runner assignment.
+          - {runner: macos-26, arch: arm64}
           - {runner: macos-15-intel, arch: x64}
     steps:
+      - name: Verify native runner architecture
+        shell: bash
+        run: |
+          expected="${{ matrix.arch }}"
+          [[ "$expected" != x64 ]] || expected=x86_64
+          actual="$(uname -m)"
+          printf 'Expected native architecture: %s; actual: %s\n' "$expected" "$actual"
+          [[ "$actual" == "$expected" ]]
+          sw_vers
+          xcodebuild -version
       - uses: actions/checkout@v7
       - uses: Bogdanp/setup-racket@v1.16
         with: {version: '9.3', architecture: '${{ matrix.arch }}', distribution: full, variant: CS}
