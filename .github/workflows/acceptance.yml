@@ -56,7 +56,15 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Windows MSI/portable icon verification failed' }
       - uses: actions/upload-artifact@v7
         if: always()
-        with: {name: movebit-acceptance-windows, path: .rivet/acceptance/, if-no-files-found: warn}
+        with:
+          name: movebit-acceptance-windows
+          # Keep test evidence without the temporary profile or compiled AX helper.
+          path: |
+            .rivet/acceptance/
+            !.rivet/acceptance/**/data/**
+            !.rivet/acceptance/**/data.*/**
+            !.rivet/acceptance/**/macos-ax
+          if-no-files-found: warn
   macos:
     name: macOS packaged SwiftUI acceptance (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
@@ -87,7 +95,15 @@ jobs:
       - run: raco rivet acceptance --json
       - uses: actions/upload-artifact@v7
         if: always()
-        with: {name: 'movebit-acceptance-macos-${{ matrix.arch }}', path: .rivet/acceptance/, if-no-files-found: warn}
+        with:
+          name: 'movebit-acceptance-macos-${{ matrix.arch }}'
+          # Keep test evidence without the temporary profile or compiled AX helper.
+          path: |
+            .rivet/acceptance/
+            !.rivet/acceptance/**/data/**
+            !.rivet/acceptance/**/data.*/**
+            !.rivet/acceptance/**/macos-ax
+          if-no-files-found: warn
   engine-linux:
     # Issue #169: the product ships macOS + Windows only, but the engine-layer
     # acceptance suites (contract, bridge) stay platform-neutral and must keep
