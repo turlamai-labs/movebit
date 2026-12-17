@@ -1,0 +1,122 @@
+name: Windows MSI qualification for 0.1.4
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/verify-msi-014.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  upgrade:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'qa/verify-msi-014'
+    runs-on: windows-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 1550e226d99a25e6e9264571c9ef9f615a8dcc41
+          path: previous
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          ref: fbf7ba44a0b09e18230fdc3ced48643bd56c71a6
+          path: candidate
+          persist-credentials: false
+      - uses: Bogdanp/setup-racket@v1.16
+        with: {version: '9.3', architecture: x64, distribution: full, variant: CS}
+      - name: Fetch and authenticate fixed installer inputs
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          function Check-Hash($file, $expected) {
+            if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $expected) { throw "Unexpected digest for $file" }
+          }
+          gh release download v0.1.3 -R turlamai/movebit -p movebit-0.1.3-windows-x64.msi -O old.msi
+          if ($LASTEXITCODE) { throw 'Baseline download failed' }
+          Check-Hash old.msi 446b54546732d16bf29589ee7454ab7357a7de05b2368847cefeb490bbafc354
+          gh run download 49744489759 -R turlamai/movebit -n movebit-qa-windows-x64 -D qa
+          if ($LASTEXITCODE) { throw 'Candidate download failed' }
+          Check-Hash qa/movebit-0.1.4-windows-x64.msi 39c24f57bd61aab2188e8375691c181845f8c96cd2b8d956181cd2602a138501
+          Check-Hash qa/movebit-0.1.4-windows-x64.zip 6e13bb246fbdfb9e2a68195cc52df4a83ea19d30db3f4bfc9f438559a563c2cb
+          Expand-Archive qa/movebit-0.1.4-windows-x64.zip portable
+      - name: Install, upgrade, uninstall and clean install on disposable Windows VM
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $profileDir = Join-Path $env:APPDATA 'movebit'
+          $old = (Resolve-Path old.msi).Path
+          $new = (Resolve-Path qa/movebit-0.1.4-windows-x64.msi).Path
+          $programs = [Environment]::GetFolderPath('CommonPrograms')
+          function Registrations {
+            Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*' |
+              Where-Object { $_.DisplayName -eq 'MoveBit' }
+          }
+          function Links {
+            Get-ChildItem $programs -File -Recurse -Filter 'MoveBit.lnk'
+          }
+          function Assert-Clean {
+            if ((Registrations) -or (Links)) { throw 'Unexpected MoveBit registration or shortcut' }
+          }
+          function Run-Msi($action, $package) {
+            $p = Start-Process msiexec.exe -ArgumentList "/$action `"$package`" /qn /norestart" -Wait -PassThru
+            if ($p.ExitCode -ne 0) { throw "MSI $action failed with $($p.ExitCode)" }
+          }
+          function Check-Install($version) {
+            $entries = @(Registrations)
+            $links = @(Links)
+            if ($entries.Count -ne 1 -or $entries[0].DisplayVersion -notin @($version, "$version.0")) { throw "Expected exactly one $version registration" }
+            if ($links.Count -ne 1) { throw "Expected one Start Menu shortcut, found $($links.Count)" }
+            $target = (New-Object -ComObject WScript.Shell).CreateShortcut($links[0].FullName).TargetPath
+            if ((Split-Path $target -Leaf) -ne 'RivetHost.exe' -or !(Test-Path -LiteralPath $target -PathType Leaf)) { throw 'Broken shortcut' }
+            Write-Host "Verified $version registration and shortcut to $target"
+            return $target
+          }
+          Assert-Clean
+          if (Test-Path $profileDir) { throw 'Existing profile detected' }
+          $portable = @(Get-ChildItem portable -File -Recurse -Filter RivetHost.exe)
+          if ($portable.Count -ne 1) { throw 'Ambiguous portable host' }
+          $expected = (Get-FileHash $portable[0].FullName).Hash
+          Run-Msi i $new
+          $fresh = Check-Install '0.1.4'
+          if ((Get-FileHash $fresh).Hash -ne $expected) { throw 'Fresh install binary mismatch' }
+          Run-Msi x $new
+          Assert-Clean
+          if (Test-Path $fresh) { throw 'Fresh install cleanup failed' }
+          Run-Msi i $old
+          $original = Check-Install '0.1.3'
+          if ((Get-FileHash $original).Hash -eq $expected) { throw 'Unexpected baseline binary' }
+          racket previous/scripts/acceptance/profile.rkt seed $profileDir
+          if ($LASTEXITCODE) { throw 'Cannot create baseline settings' }
+          @'
+          #lang racket/base
+          (require "racket/movebit/history.rkt" "racket/movebit/config.rkt")
+          (define args (current-command-line-arguments))
+          (define dir (vector-ref args 0))
+          (define day (vector-ref args 1))
+          (define store (make-history-store dir "aaaaaaaa"))
+          (history-load! store)
+          (define sample (day-record 87 1 2 4 51 (hasheq 'water (hasheq 'presented 2))))
+          (when (equal? (vector-ref args 2) "seed") (history-save-day! store day sample day))
+          (unless (equal? (history-device-record store day) sample) (error "History changed"))
+          (define cfg (load-config dir))
+          (unless (and (reminder-config-welcome-shown cfg)
+                       (equal? (reminder-config-language cfg) "en")
+                       (not (reminder-config-sound-enabled cfg))
+                       (not (reminder-config-auto-check-updates cfg)))
+            (error "Preferences changed"))
+          '@ | Set-Content previous/probe.rkt
+          Copy-Item previous/probe.rkt candidate/probe.rkt
+          $day = Get-Date -Format 'yyyy-MM-dd'
+          racket previous/probe.rkt $profileDir $day seed
+          if ($LASTEXITCODE) { throw 'Cannot seed baseline history' }
+          Run-Msi i $new
+          $upgraded = Check-Install '0.1.4'
+          if ($upgraded -ne $original -or (Get-FileHash $upgraded).Hash -ne $expected) { throw 'Upgrade path or binary mismatch' }
+          racket candidate/probe.rkt $profileDir $day verify
+          if ($LASTEXITCODE) { throw 'Upgrade lost settings or history' }
+          Write-Host 'Candidate storage API read previous settings and history'
+          Run-Msi x $new
+          Assert-Clean
+          if (Test-Path $upgraded) { throw 'Uninstall left host behind' }
