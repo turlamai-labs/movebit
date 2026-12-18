@@ -19,7 +19,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v7
         with:
-          ref: fbf7ba44a0b09e18230fdc3ced48643bd56c71a6
+          ref: e22428de91a327be6a12fce7485abdf58b73c9ff
           path: candidate
           persist-credentials: false
       - uses: Bogdanp/setup-racket@v1.16
@@ -36,10 +36,10 @@ jobs:
           gh release download v0.1.3 -R turlamai/movebit -p movebit-0.1.3-windows-x64.msi -O old.msi
           if ($LASTEXITCODE) { throw 'Baseline download failed' }
           Check-Hash old.msi 446b54546732d16bf29589ee7454ab7357a7de05b2368847cefeb490bbafc354
-          gh run download 49744489759 -R turlamai/movebit -n movebit-qa-windows-x64 -D qa
+          gh run download 50313141378 -R turlamai/movebit -n movebit-qa-windows-x64 -D qa
           if ($LASTEXITCODE) { throw 'Candidate download failed' }
-          Check-Hash qa/movebit-0.1.4-windows-x64.msi 39c24f57bd61aab2188e8375691c181845f8c96cd2b8d956181cd2602a138501
-          Check-Hash qa/movebit-0.1.4-windows-x64.zip 6e13bb246fbdfb9e2a68195cc52df4a83ea19d30db3f4bfc9f438559a563c2cb
+          Check-Hash qa/movebit-0.1.4-windows-x64.msi dc022b49957f2626d539803c1cb275e0da18c59565ac5ec1cac379d472f159e8
+          Check-Hash qa/movebit-0.1.4-windows-x64.zip c1ec723c428fd3d9e1f511d6fc6e4aac585c5b331e51a9a2b4580da7f5ae437a
           Expand-Archive qa/movebit-0.1.4-windows-x64.zip portable
       - name: Install, upgrade, uninstall and clean install on disposable Windows VM
         shell: pwsh
