@@ -2,7 +2,7 @@
 
 > **0.1.0 — the platform-narrowed restart (2026-11-19).** MoveBit ships macOS + Windows only ([issue #169](https://github.com/turlamai/movebit/issues/169)); the version line restarts at 0.1.0 and every pre-reset release is retired history with no migration path. For the latest published build, check Releases.
 
-A desktop health reminder app: water, stand-up and eye-rest cues delivered by **Mubi（沐比）**, a small original character who walks onto your screen at each break, waits — topmost and unmissable — until you answer, and plays by itself while you work. It never steals keyboard focus, never covers your work, and everything outside Mubi itself stays click-through. One Racket domain core (the canonical reminder state machine) drives first-party native hosts on Windows and macOS over [Rivet](https://github.com/turlamai/rivet)'s typed RPC.
+A desktop health reminder app: water, stand-up and eye-rest cues delivered by **Mubi（沐比）**, a small original character who offers an invitation beside its resting position and quietly keeps you company. Reminders are designed not to steal keyboard focus or block work; the transparent area outside the interactive companion and its controls stays click-through. One Racket domain core (the canonical reminder state machine) drives first-party native hosts on Windows and macOS over [Rivet](https://github.com/turlamai/rivet)'s typed RPC.
 
 [![release](https://img.shields.io/github/v/release/turlamai/movebit)](https://github.com/turlamai/movebit/releases/latest) ![platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows-lightgrey) ![built with](https://img.shields.io/badge/built%20with-Rivet-c15f3c) [![CI](https://github.com/turlamai/movebit/actions/workflows/ci.yml/badge.svg)](https://github.com/turlamai/movebit/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-BUSL--1.1-blue)](LICENSE)
 
@@ -19,7 +19,7 @@ Current preview is free and source-available under BUSL-1.1 (each version conver
 Most reminder tools lose the moment the notification becomes easy to dismiss — or they overcorrect with a fullscreen takeover. MoveBit is designed around a stronger contract:
 
 - **Track active work instead of blindly counting wall-clock time.** Session-wide idle detection is available on Windows and macOS. Otherwise MoveBit deliberately falls back to elapsed time instead of inventing idle data.
-- **Deliver reminders you cannot miss and must answer.** Mubi（沐比）, a small original character, walks to the center of your work area on every break and waits there — above every window — until you respond. **Pet Mubi = Done** (a self-report), the bubble's Later tag defers, the tray keeps Done / Later / Hide reachable. A reminder that can be covered by another app or dismissed by a stray click is not a reminder.
+- **Offer a persistent invitation without taking over the screen.** Mubi waits beside its resting position. Use Done, partial completion, Later or Hide in the invitation or menu; petting Mubi is companionship only and never records completion.
 - **Stay honest about what a click means.** Done is a self-report, never a measurement. Silence never counts as completion either: an unanswered invitation stays on screen, and a reminder firing while one is open merges into the same invitation (one Mubi, every meaning preserved) — nothing is settled behind your back. Focus mode queues cues and returns one bounded summary — never a pile-up.
 - **Do not nag after a real break.** Being idle beyond the away threshold resets every reminder cycle when you return, and the break itself is never counted as active work.
 - **Show patterns, not just today's number.** 7-day and 30-day activity history tracks continuous-work streaks, recent longest sessions, active-day averages, and the busiest recent day.
@@ -39,7 +39,7 @@ The Racket runtime is statically linked into each host — no external interpret
 ## Features
 
 - ⏱️ **Active-work monitoring** — Windows `GetLastInputInfo`, macOS CoreGraphics
-- 🐹 **Mubi, the reminder character** — walks to your work area and waits, topmost, with clear advice text, screen-reader labels and Reduce Motion support. Between reminders it plays by itself — rolls, tilts, blinks, little hops — like a pet waiting nearby. Petting it answers the cue.
+- 🐹 **Mubi, the reminder character** — an attached invitation with clear advice and explicit actions, screen-reader labels and Reduce Motion support. Between reminders Mubi offers occasional quiet gestures. Petting never counts as Done.
 - 💧 **Three independent cycles** — water, sit and eye rest on the one balanced cadence (50 / 60 / 20 active minutes); several due reminders merge into one cue with every meaning preserved
 - ✅ **An honest cue lifecycle** — due → pending/displayed → acknowledged (self-reported) | snoozed; invitations persist until answered and never pile up — a new reminder merges into the open one
 - 🎯 **Focus mode** — presentation silence that queues cues and returns one bounded summary; tray Done/Later/Hide stay reachable at all times
@@ -67,9 +67,9 @@ Assets follow one lowercase scheme, `movebit-<version>-<os>-<arch>.<ext>` (for e
 Platform notes:
 
 - **Windows** — run the MSI for a normal installed app, or unpack the portable ZIP anywhere you like. On ARM64 Windows, use the x64 assets: Windows on ARM runs them through its x64 emulation, and no native ARM64 build is published.
-- **macOS** — open the DMG and drag the app to Applications (or another folder); the portable ZIP is the same app bundle without the disk image. Builds are ad-hoc signed, not notarized, so Gatekeeper may require an explicit first-launch approval (right-click → Open, or `xattr -cr /Applications/MoveBit.app`). Notarization is deferred until paid Apple developer credentials are available.
+- **macOS** — open the DMG and drag the app to Applications; the portable ZIP contains the app bundle. The stable release workflow requires Developer ID signing and notarization; development QA archives are ad-hoc signed and not notarized.
 
-> Release binaries carry no publisher code signature. Windows SmartScreen or macOS Gatekeeper may therefore show a warning on first launch. Paid code signing/notarization is the remaining distribution roadmap item.
+> Windows builds may lack publisher code signing and show SmartScreen warnings. Verify the release checksums and source; do not disable system-wide security protections.
 
 ## How it works
 
@@ -81,7 +81,7 @@ Three independent cycles advance on a 30-second scheduler tick, all on one balan
 
 Idle time at or above the away threshold (5 minutes) freezes accumulation. On return, all cycles restart from zero. Oversized clock jumps such as system sleep are clamped so stale reminders are not dumped after wake.
 
-Each due tick merges into ONE cue that moves through an explicit lifecycle: `due → pending/displayed → acknowledged | snoozed`. Done is a self-report (never a measurement) — on screen it is petting Mubi; Later defers every merged kind by 10 active minutes; Hide claims nothing. An invitation never expires or auto-dismisses: it waits on top of every window until answered, and a reminder firing while one is open merges into it. Focus mode queues cues silently and delivers one bounded summary when it ends.
+Each due tick merges into ONE cue that moves through an explicit lifecycle: `due → pending/displayed → acknowledged | snoozed`. Done is a self-report (never a measurement) — use an explicit Done action or confirm selected reminder kinds; Later defers every merged kind by 10 active minutes; Hide claims nothing. An unanswered invitation persists without claiming completion; a new due reminder merges into it. Focus, Pause and Hide can tuck it away. Focus mode queues cues silently and delivers one bounded summary when it ends.
 
 Daily stats are flushed to the history store every few minutes, archived across day boundaries, and pruned to the most recent 370 days.
 
@@ -93,10 +93,10 @@ Settings and history live in the machine-local `movebit.sqlite3` database (`%APP
 | --- | --- |
 | Sound (one soft chime per arrival) | on |
 | Quiet hours window | off, 22:00–07:00 |
-| Auto update checks | on |
+| Autostart | controlled by the OS login setting |
 | Language | auto (system), zh / en |
 
-"Not now" lives in the tray, not in settings: Focus defers everything, Pause silences an hour, Later snoozes one cue. The on-disk config carries a `SchemaVersion` marker (v5); older on-disk schemas migrate, keeping your language, quiet hours, sound and Mubi position; a file without a known marker is foreign and falls back to defaults.
+Automatic update checks are configured in About and default to on. "Not now" lives in the tray, not in settings: Focus defers everything, Pause silences an hour, Later snoozes one cue. The on-disk config carries a `SchemaVersion` marker (v5); older on-disk schemas migrate, keeping your language, quiet hours, sound and Mubi position; a file without a known marker is foreign and falls back to defaults.
 
 ## Build from source
 
@@ -116,8 +116,8 @@ raco rivet build         # generate the client, compile the backend, build this 
 
 1. Bump the single-source `VERSION` file; `scripts/check-release-version.sh` enforces `VERSION == rivet.rktd`, and the release tag must equal it too (for example `0.3.1` ↔ `v0.3.1`).
 2. Add a `CHANGELOG.md` section for the version — the release validate job greps for it.
-3. Merge only with CI green (Racket tests plus the Windows/macOS host matrix).
-4. Push the version tag. Release automation builds macOS DMG + portable ZIP (arm64 and x64) and the Windows MSI + portable ZIP — six assets — plus one consolidated `SHA256SUMS` manifest and the signed `update-manifest.json`; one GitHub Release is created only after every required package succeeds, with the release notes taken from the matching CHANGELOG section.
+3. Prepare a same-repository `release/vX.Y.Z` PR with matching generated version carriers; merge only after CI, packaged acceptance, manual qualification and explicit release approval.
+4. The version workflow checks the merged PR, approval, signing configuration and exact-main CI/acceptance before creating and dispatching the tag. Release automation builds macOS DMG + portable ZIP (arm64 and x64) and the Windows MSI + portable ZIP — six assets — plus one consolidated `SHA256SUMS` manifest and the signed `update-manifest.json`; one GitHub Release is created only after every required package succeeds, with the release notes taken from the matching CHANGELOG section.
 
 ## Roadmap
 
@@ -126,7 +126,7 @@ raco rivet build         # generate the client, compile the backend, build this 
 - [x] Cancellation, signature-rejection and rollback evidence at the updater test level (`racket/tests/update-test.rkt`, runs on CI).
 - [x] Fresh-start baseline with the signed update feed live (`update-manifest.json` on every release).
 - [ ] Live N→N+1 update evidence recorded for every supported install shape (the updater tests prove the mechanics; a recorded real update per shape is still to do).
-- [ ] Windows code signing and macOS signing/notarization
+- [ ] Windows publisher code signing; retain macOS signing and notarization as stable-release gates.
 - [ ] Windows gesture-motion polish measurements (packaged desktop review, #56 D4)
 - **Not planned: mobile (iOS / iPadOS / Android) and watchOS.** MoveBit guards against long uninterrupted sitting at a desk — a problem that only exists where people work at a computer for hours. On phones and tablets people stand, walk, or recline, so there is nothing to guard against. The product is desktop cross-platform by design: macOS and Windows.
 
