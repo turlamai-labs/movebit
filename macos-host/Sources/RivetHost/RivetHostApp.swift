@@ -119,7 +119,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var mainWindow: NSWindow?
     private var onboardingWindow: NSWindow?
     private var onboardingState: OnboardingState?
-    private var menuBar: RivetMenuBarController?
+    private var menuBar: NSStatusItem?
     private var menuBarGlyphState: GlyphState?
     private var companion: CompanionController?
     private var microController: MicroPanelController?
@@ -422,29 +422,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return map
     }
 
-    /// The pet's ••• button pops the same menu as the tray at its anchor.
-    private var companionMenuHandlers: [String: () -> Void] = [:]
-
-    func popupCompanionMenu(at screenRect: NSRect, avoiding surface: NSRect? = nil) {
+    // Each menu owns its action snapshot. Opening the pet menu must not
+    // redirect a pending click in the status menu to a newer reminder.
+    private func makeNativeMenu() -> NSMenu {
         let menu = NSMenu()
-        companionMenuHandlers.removeAll()
         for item in makeTrayItems() {
             switch item {
             case .action(let label, let identifier, let handler):
                 let menuItem = NSMenuItem(
                     title: label,
-                    action: #selector(invokeCompanionMenuItem(_:)),
+                    action: #selector(invokeMenuItem(_:)),
                     keyEquivalent: "")
                 menuItem.identifier =
                     NSUserInterfaceItemIdentifier(identifier)
                 menuItem.target = self
                 menu.addItem(menuItem)
-                companionMenuHandlers[identifier] = handler
+                menuItem.representedObject = handler
             case .separator:
                 menu.addItem(.separator())
             }
         }
         menu.autoenablesItems = false
+        return menu
+    }
+
+    func popupCompanionMenu(at screenRect: NSRect, avoiding surface: NSRect? = nil) {
+        let menu = makeNativeMenu()
         // Open beside the anchor, not above the button through the pet.
         // NSMenu's positioning point is its upper-left corner in screen space.
         let screen = NSScreen.screens.first {
@@ -464,33 +467,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
 
-    @objc private func invokeCompanionMenuItem(_ sender: NSMenuItem) {
-        guard let identifier = sender.identifier?.rawValue,
-              let handler = companionMenuHandlers[identifier] else { return }
-        handler()
+    @objc private func invokeMenuItem(_ sender: NSMenuItem) {
+        (sender.representedObject as? () -> Void)?()
     }
 
     private func rebuildMenuBar() {
         guard let model else { return }
-        let items = makeTrayItems()
-        if let menuBar {
-            // The glyph is the character's bell: droplet at rest, Mubi
-            // while a reminder is on screen, moon when quiet or paused.
-            // Keep the same compact status item when the glyph changes.
-            // Replacing the item can disturb the user's menu-bar placement.
-            let state = glyphState(model)
-            if state != menuBarGlyphState {
-                menuBarGlyphState = state
-                menuBar.setIcon(glyphImage(state))
-            }
-            menuBar.update(items: items)
-        } else {
-            let controller = RivetMenuBarController()
-            let state = glyphState(model)
+        // Every state uses an 18 pt template. Let AppKit pad that image
+        // once, without reserving a separate square based on bar height.
+        let item = menuBar ?? NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        menuBar = item
+        let state = glyphState(model)
+        if state != menuBarGlyphState, let button = item.button {
+            button.title = ""
+            button.imagePosition = .imageOnly
+            button.image = glyphImage(state)
             menuBarGlyphState = state
-            controller.install(icon: glyphImage(state), items: items)
-            menuBar = controller
         }
+        item.menu = makeNativeMenu()
     }
 
     private enum GlyphState { case droplet, mubi, moon }
