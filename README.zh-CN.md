@@ -98,6 +98,10 @@ Racket 运行时静态链接进宿主——不依赖外部解释器、没有 .NE
 
 自动检查更新位于「关于」页，默认开启。「现在不想被打扰」在托盘里，不在设置里：专注模式整体延后、暂停一小时静默、稍后延后单条提醒。磁盘配置带 `SchemaVersion` 标记（v5）；旧的磁盘格式会迁移，保留你的语言、免打扰、提示音与沐比位置；没有已知标记的外来文件一律回落默认值。
 
+### 给 agent 用的命令行
+
+`racket app/cli.rkt` 把同样的记录和设置开放给脚本与 AI agent：读 `history`、`config`、`paths`、`autostart`；写 `set-sound`、`set-language`、`set-quiet-hours`、`set-auto-update`、`set-data-dir`、`set-sync-dir`、`set-autostart`。结果为 JSON，`--help` 列出全部命令。通过命令行改的设置在 MoveBit 下次启动时生效。「做到了」「稍后」这类确认提醒的动作故意不做成命令：休息只有本人说了才算。
+
 ## 从源码构建
 
 前置：[Racket CS](https://racket-lang.org)（9.x）、以 link 方式安装的 [rivet](https://github.com/turlamai/rivet) CLI，以及对应宿主的工具链（Windows 需带 WinUI 的 Visual Studio，macOS 需 Xcode）。

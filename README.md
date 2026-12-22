@@ -98,6 +98,10 @@ Settings and history live in the machine-local `movebit.sqlite3` database (`%APP
 
 Automatic update checks are configured in About and default to on. "Not now" lives in the tray, not in settings: Focus defers everything, Pause silences an hour, Later snoozes one cue. The on-disk config carries a `SchemaVersion` marker (v5); older on-disk schemas migrate, keeping your language, quiet hours, sound and Mubi position; a file without a known marker is foreign and falls back to defaults.
 
+### Command line for agents
+
+`racket app/cli.rkt` exposes the same records and settings to scripts and AI agents: `history`, `config`, `paths`, `autostart` read; `set-sound`, `set-language`, `set-quiet-hours`, `set-auto-update`, `set-data-dir`, `set-sync-dir`, `set-autostart` write. Results are JSON; `--help` lists every command. Settings written this way apply the next time MoveBit starts. Acknowledging or snoozing a reminder is deliberately not a command: a break only counts when you say so.
+
 ## Build from source
 
 Prerequisites: [Racket CS](https://racket-lang.org) (9.x), the [rivet](https://github.com/turlamai/rivet) CLI linked into it, and per-host toolchains (Visual Studio with WinUI for Windows, Xcode for macOS).

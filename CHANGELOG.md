@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Agent command line: `racket app/cli.rkt` exposes MoveBit through a Keel
+  operation table (`racket/movebit/operations.rkt`) — read history,
+  settings, paths and login launch; change sound, language, quiet hours,
+  automatic updates, the data directory, the record-exchange folder and
+  login launch. Acknowledging, snoozing, dismissing or abandoning a reminder
+  stays out of the table: completion is self-reported (#233).
+
 ## [0.1.4]
 
 ### Changed

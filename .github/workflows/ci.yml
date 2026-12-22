@@ -72,7 +72,10 @@ jobs:
       - name: Install pinned Rivet (tag package install)
         if: runner.os != 'Windows'
         shell: bash
-        run: raco pkg install --auto --no-docs 'https://github.com/turlamai/rivet.git#${{ env.RIVET_PIN }}'
+        run: |
+          raco pkg install --auto --no-docs 'https://github.com/turlamai/rivet.git#${{ env.RIVET_PIN }}'
+          # Agent entry point: the operation table and CLI runner (keel).
+          raco pkg install --auto --no-docs keel
       - name: Export trusted Mozilla CA roots for Windows Racket
         if: runner.os == 'Windows'
         shell: pwsh

@@ -38,3 +38,6 @@ env:
 
 (pkg-install-command #:auto #t #:no-docs #t
                      (string-replace url-template "${RIVET_PIN}" rivet-pin))
+
+;; Agent entry point: the operation table and CLI runner (keel).
+(pkg-install-command #:auto #t #:no-docs #t "keel")

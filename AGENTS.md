@@ -66,7 +66,7 @@ Avalonia/.NET 旧栈已彻底移除，仓库从 rivet 时代（0.1.0 起）起�
 |---|---|---|---|
 | macOS | SwiftUI 宿主 + 生成客户端 | `macos-host/` | 可用 |
 | Windows | C++/WinRT 宿主 + 生成客户端 | `windows/` | 可用 |
-| agent CLI | — | — | 不适用 |
+| agent CLI | Keel 操作表 + `keel/cli` | `racket/movebit/operations.rkt`、`app/cli.rkt` | 可用（只读 + 设置类写；标记完成不对 agent 开放） |
 
 ## 快速命令
 
@@ -78,7 +78,8 @@ raco rivet doctor --json   # 工具链自检
 raco rivet schema check rivet-schema.json --json # RPC 兼容性门禁
 raco rivet build           # 生成两端客户端 + 编译后端 bundle + 宿主构建
 raco rivet dev             # 开发循环
-raco test racket/          # 领域核心测试
+raco test racket/          # 领域核心测试（含 racket/tests/operations-test.rkt：agent 入口契约）
+racket app/cli.rkt --help  # agent 入口：与操作表一一对应的命令行
 raco test racket/tests/backend-server-test.rkt # 真实 RVT1 wire test
 raco rivet acceptance --json # 当前平台的打包产品验收
 ```
@@ -97,6 +98,7 @@ raco rivet acceptance --json # 当前平台的打包产品验收
 - **v1 数据契约可全新定义**：没有真实用户，无需兼容旧版 `config.json`、`history.json`、旧字段或迁移旧路径。新格式必须有确定的 fresh-install 默认值、schema 版本、读写容错、隐私与测试；同一 v1 版本在 macOS / Windows 之间保持一致（引擎层平台中立）。保留本地数据优先。
 - **i18n 单源**：`shared/i18n/{zh,en}.json`，平台副本必须逐字节一致；zh 为默认
 - **RPC 面**：`app/backend.rkt` 的 define-rpc 是宿主唯一数据通道；改签名 = 各端宿主 + 生成客户端同步改
+- **agent 入口**：agent 能做的事只在 `racket/movebit/operations.rkt` 的操作表里声明（读历史/设置，改设置），`app/cli.rkt` 用 `keel/cli` 把它变成命令行，测试断言表里没有确认/稍后/忽略/放弃提醒和暂停/恢复这些自报或会话类用例。新增 agent 能力先加进操作表，不绕过它写第二个入口
 - **宿主只做渲染与交互**：业务一律走 RPC；定时器/调度/HTTP/存储都在 Racket 后端
 - **Rivet 改动走上游**：缺能力先提 issue/PR 到 turlamai/rivet
 
