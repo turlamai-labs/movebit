@@ -10,6 +10,7 @@
         (windows-min-version . "10.0.19041.0")
         (macos-icon . "assets/movebit.icns")
         (windows-icon . "assets/icon.ico")
+        (cli . "app/cli.rkt")
         (backend . "app/backend.rkt")
         (module . "backend")
         (entry . "start")
