@@ -46,6 +46,7 @@
 (provide current-update-version
          current-install-dir
          default-update-base-url
+         github-update-base-url
          update-key-id
          maximum-download-bytes
          hex->bytes
@@ -79,7 +80,15 @@
    "b7867eaed024d8db5c8050545feaf5dfd5f573612754e688fc7c64378becf75e"))
 (define update-key-id "movebit-2026-10")
 
+;; dl.jrtx.site is a Cloudflare worker in front of the GitHub release: the
+;; same signed manifest, served from a node that is reachable from mainland
+;; China. The edge is tried first and GitHub remains the fallback; nothing
+;; about trust changes, because the manifest signature and the artifact
+;; SHA-256 are verified whichever host delivered the bytes.
 (define default-update-base-url
+  "https://dl.jrtx.site/turlamai/movebit/releases/latest/download")
+
+(define github-update-base-url
   "https://github.com/turlamai/movebit/releases/latest/download")
 
 (define maximum-download-bytes (* 512 1024 1024))
@@ -304,6 +313,10 @@
          (hasheq 'status "error" 'settled #t
                  'message "updates unavailable: no update base URL configured"))]
        [else
+        (define (run url)
+          (define instance (make-movebit-updater url))
+          (set-box! updater-box instance)
+          (updater-check! instance))
         (with-handlers
             ([exn:fail?
               (lambda (e)
@@ -311,9 +324,15 @@
                 (state-set! 'message (exn-message e))
                 (settle (hasheq 'status "error" 'settled #f
                                 'message (exn-message e))))])
-          (define instance (make-movebit-updater base-url))
-          (set-box! updater-box instance)
-          (define result (updater-check! instance))
+          ;; With the production base, a check the edge cannot answer is
+          ;; repeated against GitHub; any other base gets one attempt.
+          (define result
+            (with-handlers
+                ([exn:fail?
+                  (lambda (e)
+                    (unless (equal? base-url default-update-base-url) (raise e))
+                    (run github-update-base-url))])
+              (run base-url)))
           (settle (hash-set result 'settled
                             (not (equal? (hash-ref result 'status #f) "error")))))])]))
 
