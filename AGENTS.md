@@ -30,18 +30,18 @@ lineup; the version line restarts at 0.1.0 (autarx#56 playbook).
 
 **Less is more.** Stop proposing a dashboard of attention strengths, motion levels, dock pickers and separate "meeting" modes as the main product. The user wants a lovable Mubi that comes to the central work area **at a genuine scheduled water, movement or eye-rest break** and WAITS there — topmost, above every window — until answered (owner decision #140: reminders that auto-retreat or get covered have no effect); then it returns to its home position. Between breaks it plays by itself near its dock (rolls, tilts, blinks, hops), never roaming. Petting Mubi is the Done gesture; the bubble's Later tag snoozes; no fullscreen mask, no forced input interception, no focus theft, no click-outside dismissal. Outside breaks, avoid uncontrolled roaming. Users must be able to move/quickly hide Mubi without studying Settings. **Existing Focus doubles as meeting defer**: cancel any approach and audio immediately, and present only one merged missed-cue invitation when Focus ends. Use the original Racket cue ledger; never infer completed behavior. No fullscreen mask, forced input interception, focus stealing, risky window controls, unsupported Wayland positioning or hidden meeting surveillance. System Reduce Motion gets readable static advice.
 
-**UX acceptance:** one-click first launch; the settings window holds sound, quiet hours, auto-update and language ONLY (issue #140: the rhythm, per-kind switches and presentation options are product defaults with no setters); Focus/Pause/Hide/Move Mubi are immediate actions, not added modes. Other options are rare, progressively disclosed technical needs. See [#90](https://github.com/turlamai/movebit/issues/90), [#102](https://github.com/turlamai/movebit/issues/102) and [#104](https://github.com/turlamai/movebit/issues/104). These are **implementation targets**, not claims of shipping. Coordinate with active PR #105 (four-corner interim baseline), #101 (macOS idle pose) and #103 (macOS optional sound), and require packaged two-host safety acceptance before release.
+**UX acceptance:** one-click first launch; the settings window holds sound, quiet hours, auto-update and language ONLY (issue #140: the rhythm, per-kind switches and presentation options are product defaults with no setters); Focus/Pause/Hide/Move Mubi are immediate actions, not added modes. Other options are rare, progressively disclosed technical needs. See [#90](https://github.com/turlamai-labs/movebit/issues/90), [#102](https://github.com/turlamai-labs/movebit/issues/102) and [#104](https://github.com/turlamai-labs/movebit/issues/104). These are **implementation targets**, not claims of shipping. Coordinate with active PR #105 (four-corner interim baseline), #101 (macOS idle pose) and #103 (macOS optional sound), and require packaged two-host safety acceptance before release.
 
 ## Product experience direction (owner request 2026-10-31; proposal until reviewed)
 
-The owner requests a product-led experience and commercial viability reboot: [master #86](https://github.com/turlamai/movebit/issues/86), [bilingual detailed design](docs/PRODUCT-EXPERIENCE-2026.md) / [中文版](docs/PRODUCT-EXPERIENCE-2026.zh-CN.md). Delivery issues: #87 reminder UX, #88 truthful metrics, #89 expressive Mubi, #90 onboarding/UI, #94 opt-in guided microbreaks, #91 paid value, #92 real product acceptance. Existing #51/#54/#56 remain authoritative for safety, original art and the no-interruption rule, **but earlier prohibitions on all voluntary pet interactions or subtle ambient personality are proposed to be relaxed** within the strict limits in #89. This does NOT authorize feeding, punishment, attention loops, full-screen blocking, spying or unverified claims. Do not claim design hypotheses are completed implementation.
+The owner requests a product-led experience and commercial viability reboot: [master #86](https://github.com/turlamai-labs/movebit/issues/86), [bilingual detailed design](docs/PRODUCT-EXPERIENCE-2026.md) / [中文版](docs/PRODUCT-EXPERIENCE-2026.zh-CN.md). Delivery issues: #87 reminder UX, #88 truthful metrics, #89 expressive Mubi, #90 onboarding/UI, #94 opt-in guided microbreaks, #91 paid value, #92 real product acceptance. Existing #51/#54/#56 remain authoritative for safety, original art and the no-interruption rule, **but earlier prohibitions on all voluntary pet interactions or subtle ambient personality are proposed to be relaxed** within the strict limits in #89. This does NOT authorize feeding, punishment, attention loops, full-screen blocking, spying or unverified claims. Do not claim design hypotheses are completed implementation.
 
 
 When implementing a bounded slice, check the current main/PR heads first; coordinate with active agents, avoid reverting their changes, use the shared Racket scheduler and two native hosts, record real packaged acceptance and upgrade/migration of already released 0.0.1 user data.
 
 ## Highest-priority product direction — MoveBit v1 reboot (owner approval 2026-10-26)
 
-**This repository's v0.x releases were experiments with no real users.** The owner has explicitly authorized a breaking clean-slate **first real v1**. Source of truth: [#55](https://github.com/turlamai/movebit/issues/55) (execution/old-feature retirement), [#51](https://github.com/turlamai/movebit/issues/51) (product charter), [#54](https://github.com/turlamai/movebit/issues/54) (focus and input safety). Earlier lines in old releases, docs, tests and agent notes that require preserving experimental full-screen/strict-mode UX, backward-compatible config/history, v0.x migration, or side-by-side legacy reminder paths **are superseded**. Do not rebuild legacy compatibility without a newly discovered concrete user need.
+**This repository's v0.x releases were experiments with no real users.** The owner has explicitly authorized a breaking clean-slate **first real v1**. Source of truth: [#55](https://github.com/turlamai-labs/movebit/issues/55) (execution/old-feature retirement), [#51](https://github.com/turlamai-labs/movebit/issues/51) (product charter), [#54](https://github.com/turlamai-labs/movebit/issues/54) (focus and input safety). Earlier lines in old releases, docs, tests and agent notes that require preserving experimental full-screen/strict-mode UX, backward-compatible config/history, v0.x migration, or side-by-side legacy reminder paths **are superseded**. Do not rebuild legacy compatibility without a newly discovered concrete user need.
 
 **What we are building:** a hydration / stand-up / eye-rest desktop reminder app, with an original small expressive character as the default, **non-blocking delivery mechanism**, not as an independent pet/companionship product. No forced full-screen/multi-monitor cover or delayed skip in v1. Explicit reminders must be clear and actionable (Done / Later / Hide / Focus), no focus theft or broad invisible hit-catching window. No feeding/mood/play loops, paid gating, accounts or AI chat.
 
@@ -52,13 +52,13 @@ When implementing a bounded slice, check the current main/PR heads first; coordi
 
 ## Current owner decision — 2026-11-18 quality-first
 
-This product is in **non-commercial development**. The prior 2026-10/11 product pricing, trial, paid-feature, Free/Pro and family Permit/Commerce rollout decisions are canceled. Do not introduce checkout, subscriptions, activation, commercial entitlement, paid update windows or a paywall. Do not change source-license terms or release signing and identity verification. Prioritize product correctness, reliable native experience, recovery, bilingual README and truthful website claims. The [current family portfolio](https://github.com/turlamai/turlamai.github.io/blob/master/PORTFOLIO.md) governs every slice.
+This product is in **non-commercial development**. The prior 2026-10/11 product pricing, trial, paid-feature, Free/Pro and family Permit/Commerce rollout decisions are canceled. Do not introduce checkout, subscriptions, activation, commercial entitlement, paid update windows or a paywall. Do not change source-license terms or release signing and identity verification. Prioritize product correctness, reliable native experience, recovery, bilingual README and truthful website claims. The [current family portfolio](https://github.com/turlamai-labs/turlamai.github.io/blob/master/PORTFOLIO.md) governs every slice.
 
 指引给 AI agent（及开发者）：如何理解、构建、运行、改动 MoveBit。
 
 ## 这是什么
 
-MoveBit 以 Rivet（github.com/turlamai/rivet）构建：一份 Racket 领域核心，
+MoveBit 以 Rivet（github.com/turlamai-labs/rivet）构建：一份 Racket 领域核心，
 通过 Rivet 类型化 RPC（RVT1 协议）驱动各平台第一方原生 UI 薄壳。
 Avalonia/.NET 旧栈已彻底移除，仓库从 rivet 时代（0.1.0 起）起算。
 
@@ -100,7 +100,7 @@ raco rivet acceptance --json # 当前平台的打包产品验收
 - **RPC 面**：`app/backend.rkt` 的 define-rpc 是宿主唯一数据通道；改签名 = 各端宿主 + 生成客户端同步改
 - **agent 入口**：agent 能做的事只在 `racket/movebit/operations.rkt` 的操作表里声明（读历史/设置，改设置），`app/cli.rkt` 用 `keel/cli` 把它变成命令行，测试断言表里没有确认/稍后/忽略/放弃提醒和暂停/恢复这些自报或会话类用例。新增 agent 能力先加进操作表，不绕过它写第二个入口
 - **宿主只做渲染与交互**：业务一律走 RPC；定时器/调度/HTTP/存储都在 Racket 后端
-- **Rivet 改动走上游**：缺能力先提 issue/PR 到 turlamai/rivet
+- **Rivet 改动走上游**：缺能力先提 issue/PR 到 turlamai-labs/rivet
 
 ## 项目结构
 
@@ -115,7 +115,7 @@ raco rivet acceptance --json # 当前平台的打包产品验收
 
 ## 组合定位（Portfolio placement）
 
-2026-11-18 起，以产品交付质量为目标，不推进收费版、试用、商业授权或结账。既有 LICENSE 和发行签名验证保持不变。当前权威是[产品组合策略](https://github.com/turlamai/turlamai.github.io/blob/master/PORTFOLIO.zh-CN.md)。
+2026-11-18 起，以产品交付质量为目标，不推进收费版、试用、商业授权或结账。既有 LICENSE 和发行签名验证保持不变。当前权威是[产品组合策略](https://github.com/turlamai-labs/turlamai.github.io/blob/master/PORTFOLIO.zh-CN.md)。
 
 ## 产品交付与下一步（2026-11-18）
 
@@ -123,7 +123,7 @@ raco rivet acceptance --json # 当前平台的打包产品验收
 
 ## Documentation languages
 
-Public default documentation is English; maintain complete Chinese user paths in `*.zh-CN.md`, with reciprocal links. Update both languages when prices, quotas, installation, recovery, privacy or supported platforms change. API/protocol identifiers and commands remain unchanged; do not maintain a second normative protocol or implementation. Follow the [family language policy](https://github.com/turlamai/turlamai.github.io/blob/master/docs/DOCUMENTATION-LANGUAGES.md). Existing internal notes are not a claim that every document is bilingual.
+Public default documentation is English; maintain complete Chinese user paths in `*.zh-CN.md`, with reciprocal links. Update both languages when prices, quotas, installation, recovery, privacy or supported platforms change. API/protocol identifiers and commands remain unchanged; do not maintain a second normative protocol or implementation. Follow the [family language policy](https://github.com/turlamai-labs/turlamai.github.io/blob/master/docs/DOCUMENTATION-LANGUAGES.md). Existing internal notes are not a claim that every document is bilingual.
 
 ## Public product documentation
 

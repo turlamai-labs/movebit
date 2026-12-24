@@ -876,7 +876,7 @@ private struct AboutSegment: View {
                     quietLink(L10n.t("about.website"),
                               URL(string: "https://movebit.jrtx.site")!)
                     quietLink(L10n.t("about.reportIssue"),
-                              URL(string: "https://github.com/turlamai/movebit/issues")!)
+                              URL(string: "https://github.com/turlamai-labs/movebit/issues")!)
                 }
                 Text(L10n.t("about.license"))
                     .font(.system(size: 12))

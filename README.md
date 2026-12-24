@@ -1,10 +1,10 @@
 # MoveBit
 
-> **0.1.0 — the platform-narrowed restart (2026-11-19).** MoveBit ships macOS + Windows only ([issue #169](https://github.com/turlamai/movebit/issues/169)); the version line restarts at 0.1.0 and every pre-reset release is retired history with no migration path. For the latest published build, check Releases.
+> **0.1.0 — the platform-narrowed restart (2026-11-19).** MoveBit ships macOS + Windows only ([issue #169](https://github.com/turlamai-labs/movebit/issues/169)); the version line restarts at 0.1.0 and every pre-reset release is retired history with no migration path. For the latest published build, check Releases.
 
-A desktop health reminder app: water, stand-up and eye-rest cues delivered by **Mubi（沐比）**, a small original character who offers an invitation beside its resting position and quietly keeps you company. Reminders are designed not to steal keyboard focus or block work; the transparent area outside the interactive companion and its controls stays click-through. One Racket domain core (the canonical reminder state machine) drives first-party native hosts on Windows and macOS over [Rivet](https://github.com/turlamai/rivet)'s typed RPC.
+A desktop health reminder app: water, stand-up and eye-rest cues delivered by **Mubi（沐比）**, a small original character who offers an invitation beside its resting position and quietly keeps you company. Reminders are designed not to steal keyboard focus or block work; the transparent area outside the interactive companion and its controls stays click-through. One Racket domain core (the canonical reminder state machine) drives first-party native hosts on Windows and macOS over [Rivet](https://github.com/turlamai-labs/rivet)'s typed RPC.
 
-[![release](https://img.shields.io/github/v/release/turlamai/movebit)](https://github.com/turlamai/movebit/releases/latest) ![platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows-lightgrey) ![built with](https://img.shields.io/badge/built%20with-Rivet-c15f3c) [![CI](https://github.com/turlamai/movebit/actions/workflows/ci.yml/badge.svg)](https://github.com/turlamai/movebit/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-BUSL--1.1-blue)](LICENSE)
+[![release](https://img.shields.io/github/v/release/turlamai-labs/movebit)](https://github.com/turlamai-labs/movebit/releases/latest) ![platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows-lightgrey) ![built with](https://img.shields.io/badge/built%20with-Rivet-c15f3c) [![CI](https://github.com/turlamai-labs/movebit/actions/workflows/ci.yml/badge.svg)](https://github.com/turlamai-labs/movebit/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-BUSL--1.1-blue)](LICENSE)
 
 **English** · [中文](README.zh-CN.md)
 
@@ -27,7 +27,7 @@ Most reminder tools lose the moment the notification becomes easy to dismiss —
 
 ## Architecture
 
-MoveBit is rebuilt on [Rivet](https://github.com/turlamai/rivet): all policy lives in one Racket domain core (`app/backend.rkt` + `racket/`), and every platform host is a thin native shell that renders state and forwards user actions over typed RPC (RVT1):
+MoveBit is rebuilt on [Rivet](https://github.com/turlamai-labs/rivet): all policy lives in one Racket domain core (`app/backend.rkt` + `racket/`), and every platform host is a thin native shell that renders state and forwards user actions over typed RPC (RVT1):
 
 | Host | Stack | Directory |
 | --- | --- | --- |
@@ -53,7 +53,7 @@ The Racket runtime is statically linked into each host — no external interpret
 
 ## Install
 
-Grab your build from [Releases](https://github.com/turlamai/movebit/releases/latest):
+Grab your build from [Releases](https://github.com/turlamai-labs/movebit/releases/latest):
 
 | Platform | Portable archive | Installer |
 | --- | --- | --- |
@@ -104,10 +104,10 @@ Automatic update checks are configured in About and default to on. "Not now" liv
 
 ## Build from source
 
-Prerequisites: [Racket CS](https://racket-lang.org) (9.x), the [rivet](https://github.com/turlamai/rivet) CLI linked into it, and per-host toolchains (Visual Studio with WinUI for Windows, Xcode for macOS).
+Prerequisites: [Racket CS](https://racket-lang.org) (9.x), the [rivet](https://github.com/turlamai-labs/rivet) CLI linked into it, and per-host toolchains (Visual Studio with WinUI for Windows, Xcode for macOS).
 
 ```bash
-git clone https://github.com/turlamai/rivet.git ../rivet
+git clone https://github.com/turlamai-labs/rivet.git ../rivet
 raco pkg install --auto --no-docs --link ../rivet/rivet ../rivet/rivet-cli
 raco pkg install --auto --no-docs db-lib
 

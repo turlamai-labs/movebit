@@ -1180,7 +1180,7 @@ void MainWindow::ApplyStagedUpdate() {
               w->SetStatus(e.what());
               ::ShellExecuteW(
                   nullptr, L"open",
-                  L"https://github.com/turlamai/movebit/releases/latest",
+                  L"https://github.com/turlamai-labs/movebit/releases/latest",
                   nullptr, nullptr, SW_SHOWNORMAL);
             }
             }
