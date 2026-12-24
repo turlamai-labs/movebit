@@ -2,7 +2,7 @@
 
 **状态：2026-10-31 产品评审提案；不代表功能已经实现、用户测试已经通过或 Pro 已售卖。**  
 [English](PRODUCT-EXPERIENCE-2026.md) · **简体中文**  
-总任务 [#86](https://github.com/turlamai/movebit/issues/86)，执行 [#87](https://github.com/turlamai/movebit/issues/87) · [#88](https://github.com/turlamai/movebit/issues/88) · [#89](https://github.com/turlamai/movebit/issues/89) · [#90](https://github.com/turlamai/movebit/issues/90) · [#91](https://github.com/turlamai/movebit/issues/91) · [#92](https://github.com/turlamai/movebit/issues/92) · [#94](https://github.com/turlamai/movebit/issues/94)。基础安全规范仍见 #51、#54、#56；商业决策见 #81 / PR #82。本提案**不**覆盖安全、隐私、离线或 BUSL-1.1 源码许可。
+总任务 [#86](https://github.com/turlamai-labs/movebit/issues/86)，执行 [#87](https://github.com/turlamai-labs/movebit/issues/87) · [#88](https://github.com/turlamai-labs/movebit/issues/88) · [#89](https://github.com/turlamai-labs/movebit/issues/89) · [#90](https://github.com/turlamai-labs/movebit/issues/90) · [#91](https://github.com/turlamai-labs/movebit/issues/91) · [#92](https://github.com/turlamai-labs/movebit/issues/92) · [#94](https://github.com/turlamai-labs/movebit/issues/94)。基础安全规范仍见 #51、#54、#56；商业决策见 #81 / PR #82。本提案**不**覆盖安全、隐私、离线或 BUSL-1.1 源码许可。
 
 ## 一句话产品定位
 

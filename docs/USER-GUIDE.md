@@ -10,7 +10,7 @@ Current public preview: source-available under BUSL-1.1 (MIT change date) and no
 
 ## Platforms and installation
 
-Official releases target Windows x64 and macOS (Apple silicon and Intel); Linux desktop support was retired in the 0.1.0 restart (issue #169). Every platform ships a portable archive; Windows adds an MSI and macOS a DMG. Use the [official Releases](https://github.com/turlamai/movebit/releases), select an explicitly listed OS/architecture asset, and check the release's `SHA256SUMS` file. Preview assets may lack publisher signing or notarization; do not disable system-wide security protections to install them.
+Official releases target Windows x64 and macOS (Apple silicon and Intel); Linux desktop support was retired in the 0.1.0 restart (issue #169). Every platform ships a portable archive; Windows adds an MSI and macOS a DMG. Use the [official Releases](https://github.com/turlamai-labs/movebit/releases), select an explicitly listed OS/architecture asset, and check the release's `SHA256SUMS` file. Preview assets may lack publisher signing or notarization; do not disable system-wide security protections to install them.
 
 Platform notes: idle detection uses the native desktop APIs (GetLastInputInfo / CoreGraphics).
 
@@ -71,7 +71,7 @@ Login-autostart entries the app manages itself — the `MoveBit` value under `HK
 
 ## Get help
 
-Report problems in [GitHub Issues](https://github.com/turlamai/movebit/issues), in English or Chinese. Include the version, OS/architecture, installation channel, steps, expected and actual results. Do not attach keys, credentials, databases or complete logs. Public support has no guaranteed response time.
+Report problems in [GitHub Issues](https://github.com/turlamai-labs/movebit/issues), in English or Chinese. Include the version, OS/architecture, installation channel, steps, expected and actual results. Do not attach keys, credentials, databases or complete logs. Public support has no guaranteed response time.
 
 ## Further reading
 

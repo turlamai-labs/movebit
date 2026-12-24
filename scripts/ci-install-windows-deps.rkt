@@ -34,7 +34,7 @@ env:
   (error 'ci-install-windows-deps
          "RIVET_PIN must be a full 40-character commit SHA"))
 
-(define url-template "https://github.com/turlamai/rivet.git#${RIVET_PIN}")
+(define url-template "https://github.com/turlamai-labs/rivet.git#${RIVET_PIN}")
 
 (pkg-install-command #:auto #t #:no-docs #t
                      (string-replace url-template "${RIVET_PIN}" rivet-pin))

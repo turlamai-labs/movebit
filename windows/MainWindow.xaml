@@ -523,7 +523,7 @@
                                                  Foreground="{ThemeResource MovebitAccentBrush}"
                                                  Padding="0" FontSize="12" />
                                 <HyperlinkButton x:Name="IssueLink"
-                                                 NavigateUri="https://github.com/turlamai/movebit/issues"
+                                                 NavigateUri="https://github.com/turlamai-labs/movebit/issues"
                                                  Foreground="{ThemeResource MovebitAccentBrush}"
                                                  Padding="0" FontSize="12" />
                             </StackPanel>

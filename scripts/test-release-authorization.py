@@ -11,7 +11,7 @@ import unittest
 
 
 GATE = Path(__file__).resolve().with_name("check-release-authorization.sh")
-REPO = "turlamai/movebit"
+REPO = "turlamai-labs/movebit"
 
 GH_STUB = """#!/usr/bin/env python3
 import os

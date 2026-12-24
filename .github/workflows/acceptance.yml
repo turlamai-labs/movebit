@@ -112,7 +112,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: Bogdanp/setup-racket@v1.16
         with: {version: '9.3', architecture: '${{ matrix.arch }}', distribution: full, variant: CS}
-      - run: raco pkg install --auto --no-docs "https://github.com/turlamai/rivet.git#${RIVET_PIN}"
+      - run: raco pkg install --auto --no-docs "https://github.com/turlamai-labs/rivet.git#${RIVET_PIN}"
       # Agent entry point: the operation table and CLI runner (keel).
       - run: raco pkg install --auto --no-docs keel
       - run: raco rivet acceptance --json
@@ -162,7 +162,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: Bogdanp/setup-racket@v1.16
         with: {version: '9.3', architecture: x64, distribution: full, variant: CS}
-      - run: raco pkg install --auto --no-docs "https://github.com/turlamai/rivet.git#${RIVET_PIN}"
+      - run: raco pkg install --auto --no-docs "https://github.com/turlamai-labs/rivet.git#${RIVET_PIN}"
       # Agent entry point: the operation table and CLI runner (keel).
       - run: raco pkg install --auto --no-docs keel
       - run: raco rivet acceptance --json

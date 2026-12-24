@@ -10,7 +10,7 @@
 
 ## 平台与安装
 
-正式发布覆盖 Windows x64 与 macOS（Apple silicon 与 Intel）；Linux 桌面支持已在 0.1.0 重启中退役（issue #169）。每个平台都有便携压缩包；Windows 另有 MSI，macOS 有 DMG。请使用[官方 Releases](https://github.com/turlamai/movebit/releases)，选择明确列出的系统/架构资产并核对发布页的 `SHA256SUMS` 校验文件。预览资产可能缺少签名或公证；不要为安装关闭系统级安全保护。
+正式发布覆盖 Windows x64 与 macOS（Apple silicon 与 Intel）；Linux 桌面支持已在 0.1.0 重启中退役（issue #169）。每个平台都有便携压缩包；Windows 另有 MSI，macOS 有 DMG。请使用[官方 Releases](https://github.com/turlamai-labs/movebit/releases)，选择明确列出的系统/架构资产并核对发布页的 `SHA256SUMS` 校验文件。预览资产可能缺少签名或公证；不要为安装关闭系统级安全保护。
 
 平台说明：空闲检测使用系统原生 API（GetLastInputInfo / CoreGraphics）。
 
@@ -70,7 +70,7 @@ Windows 便携 ZIP 更新中，复制失败或 Windows 无法启动新程序时�
 
 ## 获取帮助
 
-在 [GitHub Issues](https://github.com/turlamai/movebit/issues) 用英文或中文反馈。请附版本、系统/架构、安装渠道、步骤、期望与实际结果。不要附密钥、凭据、数据库或完整日志。社区支持无固定响应时间。
+在 [GitHub Issues](https://github.com/turlamai-labs/movebit/issues) 用英文或中文反馈。请附版本、系统/架构、安装渠道、步骤、期望与实际结果。不要附密钥、凭据、数据库或完整日志。社区支持无固定响应时间。
 
 ## 延伸阅读
 

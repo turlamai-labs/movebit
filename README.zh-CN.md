@@ -1,10 +1,10 @@
 # MoveBit
 
-> **0.1.0 —— 平台收窄后的版本线重启（2026-11-19）。** MoveBit 只提供 macOS + Windows（[issue #169](https://github.com/turlamai/movebit/issues/169)）；版本线从 0.1.0 重新起算，重置前的全部发布退役为历史，不提供迁移路径。最新已发布版本请以 Releases 为准。
+> **0.1.0 —— 平台收窄后的版本线重启（2026-11-19）。** MoveBit 只提供 macOS + Windows（[issue #169](https://github.com/turlamai-labs/movebit/issues/169)）；版本线从 0.1.0 重新起算，重置前的全部发布退役为历史，不提供迁移路径。最新已发布版本请以 Releases 为准。
 
-一款桌面健康提醒应用：喝水、起身、护眼三类提醒，由原创小角色**沐比（Mubi）**交付——到点时在角色停留位置旁显示邀请，平时安静陪伴。提醒以不抢键盘焦点、不阻断工作为目标，角色及其交互控件以外的透明区域保持鼠标穿透。一份 Racket 领域核心（唯一的提醒状态机）通过 [Rivet](https://github.com/turlamai/rivet) 的类型化 RPC 驱动 Windows、macOS 上的第一方原生宿主。
+一款桌面健康提醒应用：喝水、起身、护眼三类提醒，由原创小角色**沐比（Mubi）**交付——到点时在角色停留位置旁显示邀请，平时安静陪伴。提醒以不抢键盘焦点、不阻断工作为目标，角色及其交互控件以外的透明区域保持鼠标穿透。一份 Racket 领域核心（唯一的提醒状态机）通过 [Rivet](https://github.com/turlamai-labs/rivet) 的类型化 RPC 驱动 Windows、macOS 上的第一方原生宿主。
 
-[![release](https://img.shields.io/github/v/release/turlamai/movebit)](https://github.com/turlamai/movebit/releases/latest) ![platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows-lightgrey) ![built with](https://img.shields.io/badge/built%20with-Rivet-c15f3c) [![CI](https://github.com/turlamai/movebit/actions/workflows/ci.yml/badge.svg)](https://github.com/turlamai/movebit/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-BUSL--1.1-blue)](LICENSE)
+[![release](https://img.shields.io/github/v/release/turlamai-labs/movebit)](https://github.com/turlamai-labs/movebit/releases/latest) ![platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows-lightgrey) ![built with](https://img.shields.io/badge/built%20with-Rivet-c15f3c) [![CI](https://github.com/turlamai-labs/movebit/actions/workflows/ci.yml/badge.svg)](https://github.com/turlamai-labs/movebit/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-BUSL--1.1-blue)](LICENSE)
 
 [English](README.md) · **中文**
 
@@ -27,7 +27,7 @@
 
 ## 架构
 
-MoveBit 以 [Rivet](https://github.com/turlamai/rivet) 重建：所有策略都在一份 Racket 领域核心里（`app/backend.rkt` + `racket/`），每个平台宿主只是一层薄薄的原生壳，负责渲染状态、转发用户操作，通过类型化 RPC（RVT1）与核心通信：
+MoveBit 以 [Rivet](https://github.com/turlamai-labs/rivet) 重建：所有策略都在一份 Racket 领域核心里（`app/backend.rkt` + `racket/`），每个平台宿主只是一层薄薄的原生壳，负责渲染状态、转发用户操作，通过类型化 RPC（RVT1）与核心通信：
 
 | 宿主 | 技术栈 | 目录 |
 | --- | --- | --- |
@@ -53,7 +53,7 @@ Racket 运行时静态链接进宿主——不依赖外部解释器、没有 .NE
 
 ## 安装
 
-从 [Releases](https://github.com/turlamai/movebit/releases/latest) 下载：
+从 [Releases](https://github.com/turlamai-labs/movebit/releases/latest) 下载：
 
 | 平台 | 便携压缩包 | 安装器 |
 | --- | --- | --- |
@@ -104,10 +104,10 @@ Racket 运行时静态链接进宿主——不依赖外部解释器、没有 .NE
 
 ## 从源码构建
 
-前置：[Racket CS](https://racket-lang.org)（9.x）、以 link 方式安装的 [rivet](https://github.com/turlamai/rivet) CLI，以及对应宿主的工具链（Windows 需带 WinUI 的 Visual Studio，macOS 需 Xcode）。
+前置：[Racket CS](https://racket-lang.org)（9.x）、以 link 方式安装的 [rivet](https://github.com/turlamai-labs/rivet) CLI，以及对应宿主的工具链（Windows 需带 WinUI 的 Visual Studio，macOS 需 Xcode）。
 
 ```bash
-git clone https://github.com/turlamai/rivet.git ../rivet
+git clone https://github.com/turlamai-labs/rivet.git ../rivet
 raco pkg install --auto --no-docs --link ../rivet/rivet ../rivet/rivet-cli
 raco pkg install --auto --no-docs db-lib
 
