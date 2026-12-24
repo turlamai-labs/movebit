@@ -23,7 +23,7 @@ Most reminder tools lose the moment the notification becomes easy to dismiss —
 - **Stay honest about what a click means.** Done is a self-report, never a measurement. Silence never counts as completion either: an unanswered invitation stays on screen, and a reminder firing while one is open merges into the same invitation (one Mubi, every meaning preserved) — nothing is settled behind your back. Focus mode queues cues and returns one bounded summary — never a pile-up.
 - **Do not nag after a real break.** Being idle beyond the away threshold resets every reminder cycle when you return, and the break itself is never counted as active work.
 - **Show patterns, not just today's number.** 7-day and 30-day activity history tracks continuous-work streaks, recent longest sessions, active-day averages, and the busiest recent day.
-- **Ship native installers and portable archives for every supported desktop.** Windows gets an MSI plus a portable ZIP, and macOS gets a DMG plus a portable ZIP on both Apple silicon and Intel.
+- **Ship native installers and portable archives for every supported desktop.** Windows gets an MSI plus a portable ZIP, and macOS gets a DMG plus a portable ZIP on Apple silicon.
 
 ## Architecture
 
@@ -58,7 +58,6 @@ Grab your build from [Releases](https://github.com/turlamai/movebit/releases/lat
 | Platform | Portable archive | Installer |
 | --- | --- | --- |
 | macOS Apple silicon | `movebit-<version>-macos-arm64.zip` | `movebit-<version>-macos-arm64.dmg` |
-| macOS Intel | `movebit-<version>-macos-x64.zip` | `movebit-<version>-macos-x64.dmg` |
 | Windows x64 | `movebit-<version>-windows-x64.zip` | `movebit-<version>-windows-x64.msi` |
 | Windows ARM64 | runs the x64 build via Windows on ARM's x64 emulation | — |
 
@@ -121,7 +120,7 @@ raco rivet build         # generate the client, compile the backend, build this 
 1. Bump the single-source `VERSION` file; `scripts/check-release-version.sh` enforces `VERSION == rivet.rktd`, and the release tag must equal it too (for example `0.3.1` ↔ `v0.3.1`).
 2. Add a `CHANGELOG.md` section for the version — the release validate job greps for it.
 3. Prepare a same-repository `release/vX.Y.Z` PR with matching generated version carriers; merge only after CI, packaged acceptance, manual qualification and explicit release approval.
-4. The version workflow checks the merged PR, approval, signing configuration and exact-main CI/acceptance before creating and dispatching the tag. Release automation builds macOS DMG + portable ZIP (arm64 and x64) and the Windows MSI + portable ZIP — six assets — plus one consolidated `SHA256SUMS` manifest and the signed `update-manifest.json`; one GitHub Release is created only after every required package succeeds, with the release notes taken from the matching CHANGELOG section.
+4. The version workflow checks the merged PR, approval, signing configuration and exact-main CI/acceptance before creating and dispatching the tag. Release automation builds macOS DMG + portable ZIP (arm64) and the Windows MSI + portable ZIP — five assets — plus one consolidated `SHA256SUMS` manifest and the signed `update-manifest.json`; one GitHub Release is created only after every required package succeeds, with the release notes taken from the matching CHANGELOG section.
 
 ## Roadmap
 

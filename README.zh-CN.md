@@ -23,7 +23,7 @@
 - **对「点一下」的含义保持诚实。** 「做到了」是自我报告而非实测；沉默同样不会被记成完成——无人回应的邀请会一直留在屏幕上，新一轮提醒触发时会合并进同一份邀请（始终只有一只沐比，每种含义都保留），绝不替你悄悄结账。专注模式静默排队，结束后只送回一条有界汇总。
 - **真的休息过，就不要马上再催。** 离开电脑达到阈值后回来，三个提醒周期都会从零开始，休息本身也不会被算进工作时长。
 - **不只看今天，还要看到工作模式。** 主界面支持最近 7 天 / 30 天切换，并统计当前连续工作、今日/近 30 天最长连续工作、活跃日平均时长、最活跃的一天等指标。
-- **每个桌面平台都同时提供原生安装器和便携压缩包。** Windows 有 MSI + 便携 ZIP，macOS 在 Apple silicon 和 Intel 上都有 DMG + 便携 ZIP。
+- **每个桌面平台都同时提供原生安装器和便携压缩包。** Windows 有 MSI + 便携 ZIP，macOS（Apple 芯片）有 DMG + 便携 ZIP。
 
 ## 架构
 
@@ -58,7 +58,6 @@ Racket 运行时静态链接进宿主——不依赖外部解释器、没有 .NE
 | 平台 | 便携压缩包 | 安装器 |
 | --- | --- | --- |
 | macOS Apple silicon | `movebit-<version>-macos-arm64.zip` | `movebit-<version>-macos-arm64.dmg` |
-| macOS Intel | `movebit-<version>-macos-x64.zip` | `movebit-<version>-macos-x64.dmg` |
 | Windows x64 | `movebit-<version>-windows-x64.zip` | `movebit-<version>-windows-x64.msi` |
 | Windows ARM64 | 经 Windows on ARM 的 x64 模拟运行 x64 构建 | — |
 
@@ -121,7 +120,7 @@ raco rivet build         # 生成客户端、编译后端、构建本平台宿�
 1. 更新单一来源的 `VERSION` 文件；`scripts/check-release-version.sh` 校验 `VERSION == rivet.rktd`，发布 tag 也必须一致（如 `0.3.1` ↔ `v0.3.1`）。
 2. 在 `CHANGELOG.md` 里加上对应版本的章节——发布流水线的 validate 任务会检查它。
 3. 创建同仓库的 `release/vX.Y.Z` PR，同步生成的版本信息；CI、打包验收、实机验收与明确发布批准均满足后才可合入。
-4. 版本流水线验证已合并 PR、批准、签名配置及精确 main 提交的 CI/验收，再创建 tag 并触发发布。发布自动化会构建 macOS DMG + 便携 ZIP（arm64/x64）与 Windows MSI + 便携 ZIP，共六个资产，生成 `SHA256SUMS` 与签名的 `update-manifest.json`；全部必需包成功后才创建唯一的 GitHub Release，发布说明取自 CHANGELOG 对应章节。
+4. 版本流水线验证已合并 PR、批准、签名配置及精确 main 提交的 CI/验收，再创建 tag 并触发发布。发布自动化会构建 macOS DMG + 便携 ZIP（arm64）与 Windows MSI + 便携 ZIP，共五个资产，生成 `SHA256SUMS` 与签名的 `update-manifest.json`；全部必需包成功后才创建唯一的 GitHub Release，发布说明取自 CHANGELOG 对应章节。
 
 ## 路线图
 

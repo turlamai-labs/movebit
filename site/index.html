@@ -246,14 +246,14 @@
             <div class="kit-container">
                 <span class="kit-kicker" data-i18n="plat.kicker">平台支持</span>
                 <h2 class="kit-h2" data-i18n="plat.title">跨平台，但把不同平台的差异说清楚。</h2>
-                <p class="kit-lead" data-i18n="plat.lead">当前正式发布支持 Windows x64（ARM64 Windows 通过模拟运行 x64 构建）以及 Apple silicon 与 Intel 的 macOS。每个平台都有便携压缩包；Windows 与 macOS 额外提供 MSI/DMG 安装器。Linux 桌面支持已在 0.1.0 重启中退役（issue #169）。</p>
+                <p class="kit-lead" data-i18n="plat.lead">当前正式发布支持 Windows x64（ARM64 Windows 通过模拟运行 x64 构建）以及 Apple 芯片的 macOS。每个平台都有便携压缩包；Windows 与 macOS 额外提供 MSI/DMG 安装器。Linux 桌面支持已在 0.1.0 重启中退役（issue #169）。</p>
 
                 <div class="support-wrap">
                     <table class="support-table">
                         <thead><tr><th data-i18n="plat.th1">平台</th><th data-i18n="plat.th2">空闲检测</th><th data-i18n="plat.th3">角色交付</th><th data-i18n="plat.th4">分发</th></tr></thead>
                         <tbody>
                             <tr><td><strong>Windows x64</strong></td><td><span class="status kit-mono">GetLastInputInfo</span></td><td data-i18n="plat.all">角色卡</td><td data-i18n="plat.dist.win">MSI + 便携 ZIP</td></tr>
-                            <tr><td><strong>macOS arm64 / x64</strong></td><td><span class="status kit-mono">CoreGraphics</span></td><td data-i18n="plat.all2">角色卡</td><td data-i18n="plat.dist.mac">DMG + 便携 ZIP</td></tr>
+                            <tr><td><strong>macOS arm64</strong></td><td><span class="status kit-mono">CoreGraphics</span></td><td data-i18n="plat.all2">角色卡</td><td data-i18n="plat.dist.mac">DMG + 便携 ZIP</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -265,7 +265,7 @@
             <div class="kit-container">
                 <span class="kit-kicker" data-i18n="dl.kicker">下载</span>
                 <h2 class="kit-h2" data-i18n="dl.title">Windows 推荐安装；需要时，便携版一直都在。</h2>
-                <p class="kit-lead" data-i18n="dl.lead">Windows 用户通常选择 MSI 安装版；macOS 在 Apple silicon 和 Intel 上都提供 DMG。下面的直链永远指向最新发布的文件，你所在平台的卡片会自动高亮；便携压缩包与其余格式都在 Releases 页。</p>
+                <p class="kit-lead" data-i18n="dl.lead">Windows 用户通常选择 MSI 安装版；macOS（Apple 芯片）提供 DMG。下面的直链永远指向最新发布的文件，你所在平台的卡片会自动高亮；便携压缩包与其余格式都在 Releases 页。</p>
 
                 <div class="kit-grid kit-grid--3" style="margin-top: 44px;">
                     <div class="kit-card dl-card" data-os="windows">
@@ -278,7 +278,7 @@
                     <div class="kit-card dl-card" data-os="macos">
                         <span class="kit-card-icon"><svg role="img" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg></span>
                         <h3>macOS</h3>
-                        <p class="dl-card-tag"><span class="kit-chip" data-i18n="dl.tag.apple">Apple silicon 与 Intel</span></p>
+                        <p class="dl-card-tag"><span class="kit-chip" data-i18n="dl.tag.apple">Apple 芯片</span></p>
                         <p class="dl-card-action"><a class="kit-btn kit-btn--secondary" data-kit-dl="mac" href="https://github.com/turlamai/movebit/releases/latest"><span data-i18n="dl.mac">macOS 版</span><span class="dl-kind kit-mono">.dmg</span></a></p>
                         <p class="dl-formats kit-mono" data-i18n="plat.dist.mac">DMG + 便携 ZIP</p>
                     </div>
@@ -531,7 +531,7 @@
     "priv.p3.body": "检查更新在你主动点击或明确允许时发生；替换程序文件只会经过你的确认。",
     "plat.kicker": "平台支持",
     "plat.title": "跨平台，但把不同平台的差异说清楚。",
-    "plat.lead": "当前正式发布支持 Windows x64（ARM64 Windows 通过模拟运行 x64 构建）以及 Apple silicon 与 Intel 的 macOS。每个平台都有便携压缩包；Windows 与 macOS 额外提供 MSI/DMG 安装器。Linux 桌面支持已在 0.1.0 重启中退役（issue #169）。",
+    "plat.lead": "当前正式发布支持 Windows x64（ARM64 Windows 通过模拟运行 x64 构建）以及 Apple 芯片的 macOS。每个平台都有便携压缩包；Windows 与 macOS 额外提供 MSI/DMG 安装器。Linux 桌面支持已在 0.1.0 重启中退役（issue #169）。",
     "plat.th1": "平台",
     "plat.th2": "空闲检测",
     "plat.th3": "角色交付",
@@ -542,11 +542,11 @@
     "plat.dist.mac": "DMG + 便携 ZIP",
     "dl.kicker": "下载",
     "dl.title": "Windows 推荐安装；需要时，便携版一直都在。",
-    "dl.lead": "Windows 用户通常选择 MSI 安装版；macOS 在 Apple silicon 和 Intel 上都提供 DMG。下面的直链永远指向最新发布的文件，你所在平台的卡片会自动高亮；便携压缩包与其余格式都在 Releases 页。",
+    "dl.lead": "Windows 用户通常选择 MSI 安装版；macOS（Apple 芯片）提供 DMG。下面的直链永远指向最新发布的文件，你所在平台的卡片会自动高亮；便携压缩包与其余格式都在 Releases 页。",
     "dl.badge.release": "最新版本",
     "dl.badge.feed": "更新 feed",
     "dl.tag.installer": "推荐安装版",
-    "dl.tag.apple": "Apple silicon 与 Intel",
+    "dl.tag.apple": "Apple 芯片",
     "dl.generic": "下载 MoveBit",
     "dl.mac": "macOS 版",
     "dl.win": "Windows 版",
@@ -684,7 +684,7 @@
     "priv.p3.body": "Update checks happen when you ask or allow; file replacement starts only after your approval.",
     "plat.kicker": "Platform support",
     "plat.title": "Cross-platform, with the differences stated plainly.",
-    "plat.lead": "Official releases target Windows x64 (ARM64 Windows runs the x64 build via emulation) and macOS on both Apple silicon and Intel. Every platform gets a portable archive; Windows and macOS additionally get an MSI/DMG installer. Linux desktop support was retired in the 0.1.0 reset (issue #169).",
+    "plat.lead": "Official releases target Windows x64 (ARM64 Windows runs the x64 build via emulation) and macOS on Apple silicon. Every platform gets a portable archive; Windows and macOS additionally get an MSI/DMG installer. Linux desktop support was retired in the 0.1.0 reset (issue #169).",
     "plat.th1": "Platform",
     "plat.th2": "Idle detection",
     "plat.th3": "Character delivery",
@@ -695,11 +695,11 @@
     "plat.dist.mac": "DMG + portable ZIP",
     "dl.kicker": "Download",
     "dl.title": "Install on Windows. Portable when you want it.",
-    "dl.lead": "Windows users normally choose the MSI installer; macOS ships a DMG for Apple silicon and Intel. The links below always point at the files of the latest release and the card for your platform is highlighted; portable archives and every other format live on the Releases page.",
+    "dl.lead": "Windows users normally choose the MSI installer; macOS (Apple silicon) ships a DMG. The links below always point at the files of the latest release and the card for your platform is highlighted; portable archives and every other format live on the Releases page.",
     "dl.badge.release": "Latest release",
     "dl.badge.feed": "Update feed",
     "dl.tag.installer": "Installer recommended",
-    "dl.tag.apple": "Apple silicon & Intel",
+    "dl.tag.apple": "Apple silicon",
     "dl.generic": "Download MoveBit",
     "dl.mac": "For macOS",
     "dl.win": "For Windows",
