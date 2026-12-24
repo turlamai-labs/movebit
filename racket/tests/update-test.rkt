@@ -68,6 +68,8 @@
   (check-true (upd:movebit-update-configured?))
   (check-equal? upd:update-key-id "movebit-2026-10")
   (check-equal? upd:default-update-base-url
+                "https://dl.jrtx.site/turlamai/movebit/releases/latest/download")
+  (check-equal? upd:github-update-base-url
                 "https://github.com/turlamai/movebit/releases/latest/download"))
 
 ;; ---- offline trust chain (throwaway keypair, same DER shapes the
