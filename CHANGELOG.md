@@ -15,6 +15,7 @@
 
 ### Changed
 
+- Intel macOS is dropped: macOS is Apple silicon only, so releases and acceptance no longer build or ship the `macos-x64` package (five assets per release), and the update feed carries the arm64 package alone.
 - Refresh the shared macOS and Windows application icon with a warm neutral background and larger original Mubi; remove the colored tile from the native macOS quit confirmation.
 - Align the macOS About page with Windows: consistent information hierarchy, native auto-update switch, update status and actual data location.
 - Use a compact macOS menu-bar status item and update its icon in place when reminders or quiet mode change.

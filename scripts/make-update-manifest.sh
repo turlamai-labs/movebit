@@ -7,7 +7,6 @@
 #   <dist-dir>     directory containing the packaged archives, i.e. the
 #                  names the release pipeline produces:
 #                    movebit-<version>-macos-arm64.zip
-#                    movebit-<version>-macos-x64.zip
 #                    movebit-<version>-windows-x64.zip
 #                    movebit-<version>-windows-x64.msi
 #   <key-der-path> Ed25519 private key in DER (OneAsymmetricKey) form; the
@@ -53,8 +52,7 @@ raco rivet sign-manifest \
   --private-key "$KEY_PATH" \
   --output "$DIST/update-manifest.json" \
   --artifact "macos:arm64:zip:$DIST/movebit-$VERSION-macos-arm64.zip" \
-  --artifact "macos:x64:zip:$DIST/movebit-$VERSION-macos-x64.zip" \
-  --artifact "windows:x64:zip:$DIST/movebit-$VERSION-windows-x64.zip" \
+    --artifact "windows:x64:zip:$DIST/movebit-$VERSION-windows-x64.zip" \
   --artifact "windows:x64:msi:$DIST/movebit-$VERSION-windows-x64.msi" \
   --rollback-allowed
 
