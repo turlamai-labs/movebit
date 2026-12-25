@@ -85,11 +85,14 @@ jobs:
               "$HOME/tools/racket-9.3/bin/raco" pkg uninstall --force --batch --no-setup --scope "$scope" "$pkg" >/dev/null 2>&1 || true
             done
           done
+      # The shared macOS runner has no Python tool cache; its system python3 runs
+      # this script unchanged.
       - uses: actions/setup-python@v7
+        if: runner.os != 'macOS'
         with:
           python-version: '3.12'
       - name: Resource evidence calculation and native collector smoke
-        run: python scripts/acceptance/test-sample-resources.py -v
+        run: '${{ runner.os == ''macOS'' && ''python3'' || ''python'' }} scripts/acceptance/test-sample-resources.py -v'
       - name: Version preflight (VERSION == rivet.rktd)
         shell: bash
         run: bash scripts/check-release-version.sh
