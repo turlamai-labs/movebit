@@ -67,7 +67,6 @@ jobs:
       - uses: actions/checkout@v7
       - name: Install Racket (CS)
         if: runner.os != 'macOS'
-        if: runner.os != 'macOS'
         uses: Bogdanp/setup-racket@v1.16
         with:
           version: stable
