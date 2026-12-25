@@ -20,7 +20,8 @@ concurrency:
 
 jobs:
   shared-app-icon:
-    runs-on: macos-latest
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork == false
+    runs-on: [self-hosted, macos-vmpal]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
@@ -51,21 +52,66 @@ jobs:
   # platform-neutral and keeps running on Linux dev machines and CI even
   # though no Linux host ships. Host jobs below cover the shipped platforms.
   racket-tests:
+    name: Racket tests (${{ matrix.name || matrix.os }})
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork == false
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
+        include:
+          # GitHub-hosted macOS minutes are exhausted on the free plan.
+          - os: [self-hosted, macos-vmpal]
+            name: macOS
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
-      - uses: Bogdanp/setup-racket@v1.16
+      - name: Install Racket (CS)
+        if: runner.os != 'macOS'
+        uses: Bogdanp/setup-racket@v1.16
         with:
           version: stable
+      - name: Use Racket on the shared macOS runner
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          # Racket is preinstalled in the VMPal macOS virtual machine.
+          version="stable"
+          case "$version" in stable|current) version=9.3 ;; esac
+          echo "$HOME/tools/racket-$version/bin" >> "$GITHUB_PATH"
+          if [ -d "$HOME/tools/cmake/CMake.app/Contents/bin" ]; then
+            echo "$HOME/tools/cmake/CMake.app/Contents/bin" >> "$GITHUB_PATH"
+          fi
+          # The system openssl is LibreSSL without Ed25519.
+          if [ -d "$HOME/tools/openssl/bin" ]; then
+            echo "$HOME/tools/openssl/bin" >> "$GITHUB_PATH"
+          fi
+      - name: Use Racket on the shared macOS runner
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          # Racket is preinstalled in the VMPal macOS virtual machine; packages
+          # an earlier job linked into its workspace are removed first.
+          echo "$HOME/tools/racket-9.3/bin" >> "$GITHUB_PATH"
+          if [ -d "$HOME/tools/cmake/CMake.app/Contents/bin" ]; then
+            echo "$HOME/tools/cmake/CMake.app/Contents/bin" >> "$GITHUB_PATH"
+          fi
+          # The system openssl is LibreSSL without Ed25519.
+          if [ -d "$HOME/tools/openssl/bin" ]; then
+            echo "$HOME/tools/openssl/bin" >> "$GITHUB_PATH"
+          fi
+          for scope in installation user; do
+            for pkg in rivet keel; do
+              "$HOME/tools/racket-9.3/bin/raco" pkg uninstall --force --batch --no-setup --scope "$scope" "$pkg" >/dev/null 2>&1 || true
+            done
+          done
+      # The shared macOS runner has no Python tool cache; its system python3 runs
+      # this script unchanged.
       - uses: actions/setup-python@v7
+        if: runner.os != 'macOS'
         with:
           python-version: '3.12'
       - name: Resource evidence calculation and native collector smoke
-        run: python scripts/acceptance/test-sample-resources.py -v
+        run: '${{ runner.os == ''macOS'' && ''python3'' || ''python'' }} scripts/acceptance/test-sample-resources.py -v'
       - name: Version preflight (VERSION == rivet.rktd)
         shell: bash
         run: bash scripts/check-release-version.sh
@@ -142,7 +188,8 @@ jobs:
           npm test --prefix design/tests
 
   menu-placement-geometry:
-    runs-on: macos-latest
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork == false
+    runs-on: [self-hosted, macos-vmpal]
     steps:
       - uses: actions/checkout@v7
       - name: Test actual production menu positioning geometry
@@ -151,15 +198,29 @@ jobs:
           "$RUNNER_TEMP/menu-placement-tests"
 
   host-macos:
-    runs-on: macos-latest
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork == false
+    runs-on: [self-hosted, macos-vmpal]
     steps:
       - uses: actions/checkout@v7
-      - uses: Bogdanp/setup-racket@v1.16
-        with:
-          architecture: arm64
-          distribution: full
-          variant: CS
-          version: '9.3'
+      - name: Use Racket on the shared macOS runner
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          # Racket is preinstalled in the VMPal macOS virtual machine; packages
+          # an earlier job linked into its workspace are removed first.
+          echo "$HOME/tools/racket-9.3/bin" >> "$GITHUB_PATH"
+          if [ -d "$HOME/tools/cmake/CMake.app/Contents/bin" ]; then
+            echo "$HOME/tools/cmake/CMake.app/Contents/bin" >> "$GITHUB_PATH"
+          fi
+          # The system openssl is LibreSSL without Ed25519.
+          if [ -d "$HOME/tools/openssl/bin" ]; then
+            echo "$HOME/tools/openssl/bin" >> "$GITHUB_PATH"
+          fi
+          for scope in installation user; do
+            for pkg in rivet; do
+              "$HOME/tools/racket-9.3/bin/raco" pkg uninstall --force --batch --no-setup --scope "$scope" "$pkg" >/dev/null 2>&1 || true
+            done
+          done
       - name: Install pinned Rivet (tag package install)
         shell: bash
         run: raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/rivet.git#${{ env.RIVET_PIN }}'

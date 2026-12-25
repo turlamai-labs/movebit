@@ -87,31 +87,39 @@ jobs:
             !.rivet/acceptance/**/macos-ax
           if-no-files-found: warn
   macos:
-    name: macOS packaged SwiftUI acceptance (${{ matrix.arch }})
-    runs-on: ${{ matrix.runner }}
+    name: macOS packaged SwiftUI acceptance (arm64)
+    # The shared macOS runner lives in a self-hosted virtual machine.
+    runs-on: [self-hosted, macos-vmpal]
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork == false
     timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          # Align Apple Silicon acceptance with the current GA release image.
-          # macos-15 jobs were repeatedly cancelled before runner assignment.
-          - {runner: macos-26, arch: arm64}
-          - {runner: macos-15-intel, arch: x64}
     steps:
       - name: Verify native runner architecture
         shell: bash
         run: |
-          expected="${{ matrix.arch }}"
-          [[ "$expected" != x64 ]] || expected=x86_64
           actual="$(uname -m)"
-          printf 'Expected native architecture: %s; actual: %s\n' "$expected" "$actual"
-          [[ "$actual" == "$expected" ]]
+          printf 'Expected native architecture: arm64; actual: %s\n' "$actual"
+          [[ "$actual" == arm64 ]]
           sw_vers
           xcodebuild -version
       - uses: actions/checkout@v7
-      - uses: Bogdanp/setup-racket@v1.16
-        with: {version: '9.3', architecture: '${{ matrix.arch }}', distribution: full, variant: CS}
+      - name: Use Racket on the shared macOS runner
+        shell: bash
+        run: |
+          # Racket is preinstalled in the VMPal macOS virtual machine; packages
+          # an earlier job linked into its workspace are removed first.
+          echo "$HOME/tools/racket-9.3/bin" >> "$GITHUB_PATH"
+          if [ -d "$HOME/tools/cmake/CMake.app/Contents/bin" ]; then
+            echo "$HOME/tools/cmake/CMake.app/Contents/bin" >> "$GITHUB_PATH"
+          fi
+          # The system openssl is LibreSSL without Ed25519.
+          if [ -d "$HOME/tools/openssl/bin" ]; then
+            echo "$HOME/tools/openssl/bin" >> "$GITHUB_PATH"
+          fi
+          for scope in installation user; do
+            for pkg in rivet keel; do
+              "$HOME/tools/racket-9.3/bin/raco" pkg uninstall --force --batch --no-setup --scope "$scope" "$pkg" >/dev/null 2>&1 || true
+            done
+          done
       - run: raco pkg install --auto --no-docs "https://github.com/turlamai-labs/rivet.git#${RIVET_PIN}"
       # Agent entry point: the operation table and CLI runner (keel).
       - run: raco pkg install --auto --no-docs keel
@@ -124,7 +132,7 @@ jobs:
           set -euo pipefail
           version="$(tr -d '[:space:]' < VERSION)"
           mkdir -p .rivet/candidate
-          archive=".rivet/candidate/movebit-$version-macos-${{ matrix.arch }}-qa.zip"
+          archive=".rivet/candidate/movebit-$version-macos-arm64-qa.zip"
           test -d dist/movebit.app
           /usr/bin/ditto -c -k --norsrc --keepParent dist/movebit.app "$archive"
           scratch="$(mktemp -d)"
@@ -135,14 +143,14 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'release/v')
         with:
-          name: movebit-qa-macos-${{ matrix.arch }}
+          name: movebit-qa-macos-arm64
           path: .rivet/candidate/
           if-no-files-found: error
           retention-days: 14
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: 'movebit-acceptance-macos-${{ matrix.arch }}'
+          name: 'movebit-acceptance-macos-arm64'
           # Keep test evidence without the temporary profile or compiled AX helper.
           path: |
             .rivet/acceptance/
