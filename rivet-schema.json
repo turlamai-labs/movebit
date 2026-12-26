@@ -1,0 +1,951 @@
+{
+  "device-rpcs": [],
+  "enums": [
+    {
+      "cases": [
+        "stand-and-stretch",
+        "drink-water",
+        "rest-eyes"
+      ],
+      "name": "CueAction"
+    },
+    {
+      "cases": [
+        "character",
+        "notification",
+        "quiet"
+      ],
+      "name": "CueDelivery"
+    },
+    {
+      "cases": [
+        "sit",
+        "water",
+        "micro"
+      ],
+      "name": "ReminderKind"
+    }
+  ],
+  "events": [
+    {
+      "name": "config-changed",
+      "type": {
+        "kind": "record",
+        "name": "ReminderConfig"
+      }
+    },
+    {
+      "name": "cue-acknowledged",
+      "type": {
+        "kind": "record",
+        "name": "CueAcknowledged"
+      }
+    },
+    {
+      "name": "day-completed",
+      "type": {
+        "kind": "record",
+        "name": "DayStats"
+      }
+    },
+    {
+      "name": "health-cue",
+      "type": {
+        "kind": "record",
+        "name": "HealthCue"
+      }
+    },
+    {
+      "name": "tick-stats",
+      "type": {
+        "kind": "record",
+        "name": "DayStats"
+      }
+    }
+  ],
+  "format": "rivet-schema",
+  "format-version": 1,
+  "records": [
+    {
+      "fields": [
+        {
+          "name": "kind",
+          "type": {
+            "kind": "record",
+            "name": "ReminderKind"
+          }
+        },
+        {
+          "name": "count-today",
+          "type": {
+            "kind": "scalar",
+            "name": "Int64"
+          }
+        }
+      ],
+      "name": "CueAcknowledged"
+    },
+    {
+      "fields": [
+        {
+          "name": "kind",
+          "type": {
+            "kind": "record",
+            "name": "ReminderKind"
+          }
+        },
+        {
+          "name": "presented",
+          "type": {
+            "kind": "scalar",
+            "name": "Int64"
+          }
+        },
+        {
+          "name": "self-reported-done",
+          "type": {
+            "kind": "scalar",
+            "name": "Int64"
+          }
+        },
+        {
+          "name": "snoozed",
+          "type": {
+            "kind": "scalar",
+            "name": "Int64"
+          }
+        },
+        {
+          "name": "dismissed",
+          "type": {
+            "kind": "scalar",
+            "name": "Int64"
+          }
+        },
+        {
+          "name": "expired",
+          "type": {
+            "kind": "scalar",
+            "name": "Int64"
+          }
+        },
+        {
+          "name": "not-delivered",
+          "type": {
+            "kind": "scalar",
+            "name": "Int64"
+          }
+        },
+        {
+          "name": "abandoned",
+          "type": {
+            "kind": "scalar",
+            "name": "Int64"
+          }
+        }
+      ],
+      "name": "CueOutcomeTotals"
+    },
+    {
+      "fields": [
+        {
+          "name": "date",
+          "type": {
+            "kind": "scalar",
+            "name": "String"
+          }
+        },
+        {
+          "name": "active-mins",
+          "type": {
+            "kind": "scalar",
+            "name": "Int64"
+          }
+        },
+        {
+          "name": "sit-breaks",
+          "type": {
+            "kind": "scalar",
+            "name": "Int64"
+          }
+        },
+        {
+          "name": "water-reminders",
+          "type": {
+            "kind": "scalar",
+            "name": "Int64"
+          }
+        },
+        {
+          "name": "micro-breaks",
+          "type": {
+            "kind": "scalar",
+            "name": "Int64"
+          }
+        },
+        {
+          "name": "longest-session-mins",
+          "type": {
+            "kind": "scalar",
+            "name": "Int64"
+          }
+        }
+      ],
+      "name": "DayStats"
+    },
+    {
+      "fields": [
+        {
+          "name": "id",
+          "type": {
+            "kind": "scalar",
+            "name": "Int64"
+          }
+        },
+        {
+          "name": "kinds",
+          "type": {
+            "element": {
+              "kind": "record",
+              "name": "ReminderKind"
+            },
+            "kind": "list"
+          }
+        },
+        {
+          "name": "action",
+          "type": {
+            "kind": "record",
+            "name": "CueAction"
+          }
+        },
+        {
+          "name": "delivery",
+          "type": {
+            "kind": "record",
+            "name": "CueDelivery"
+          }
+        },
+        {
+          "name": "animated",
+          "type": {
+            "kind": "scalar",
+            "name": "Bool"
+          }
+        },
+        {
+          "name": "due-at-ms",
+          "type": {
+            "kind": "scalar",
+            "name": "Int64"
+          }
+        },
+        {
+          "name": "expires-at-ms",
+          "type": {
+            "kind": "scalar",
+            "name": "Int64"
+          }
+        }
+      ],
+      "name": "HealthCue"
+    },
+    {
+      "fields": [
+        {
+          "name": "kind",
+          "type": {
+            "kind": "record",
+            "name": "ReminderKind"
+          }
+        },
+        {
+          "name": "due-in-active-mins",
+          "type": {
+            "element": {
+              "kind": "scalar",
+              "name": "Int64"
+            },
+            "kind": "optional"
+          }
+        },
+        {
+          "name": "accumulated-mins",
+          "type": {
+            "kind": "scalar",
+            "name": "Int64"
+          }
+        }
+      ],
+      "name": "LoopInfo"
+    },
+    {
+      "fields": [
+        {
+          "name": "paused",
+          "type": {
+            "kind": "scalar",
+            "name": "Bool"
+          }
+        },
+        {
+          "name": "until-ms",
+          "type": {
+            "element": {
+              "kind": "scalar",
+              "name": "Int64"
+            },
+            "kind": "optional"
+          }
+        }
+      ],
+      "name": "PauseState"
+    },
+    {
+      "fields": [
+        {
+          "name": "sound-enabled",
+          "type": {
+            "kind": "scalar",
+            "name": "Bool"
+          }
+        },
+        {
+          "name": "auto-check-updates",
+          "type": {
+            "kind": "scalar",
+            "name": "Bool"
+          }
+        },
+        {
+          "name": "welcome-shown",
+          "type": {
+            "kind": "scalar",
+            "name": "Bool"
+          }
+        },
+        {
+          "name": "language",
+          "type": {
+            "kind": "scalar",
+            "name": "String"
+          }
+        },
+        {
+          "name": "quiet-hours-enabled",
+          "type": {
+            "kind": "scalar",
+            "name": "Bool"
+          }
+        },
+        {
+          "name": "quiet-hours-start-minutes",
+          "type": {
+            "kind": "scalar",
+            "name": "Int64"
+          }
+        },
+        {
+          "name": "quiet-hours-end-minutes",
+          "type": {
+            "kind": "scalar",
+            "name": "Int64"
+          }
+        },
+        {
+          "name": "companion-free-x",
+          "type": {
+            "kind": "scalar",
+            "name": "Int64"
+          }
+        },
+        {
+          "name": "companion-free-y",
+          "type": {
+            "kind": "scalar",
+            "name": "Int64"
+          }
+        }
+      ],
+      "name": "ReminderConfig"
+    },
+    {
+      "fields": [
+        {
+          "name": "data-dir",
+          "type": {
+            "kind": "scalar",
+            "name": "String"
+          }
+        },
+        {
+          "name": "device-id",
+          "type": {
+            "kind": "scalar",
+            "name": "String"
+          }
+        },
+        {
+          "name": "devices-today",
+          "type": {
+            "element": {
+              "kind": "scalar",
+              "name": "String"
+            },
+            "kind": "list"
+          }
+        }
+      ],
+      "name": "RuntimeInfo"
+    },
+    {
+      "fields": [
+        {
+          "name": "status",
+          "type": {
+            "kind": "scalar",
+            "name": "String"
+          }
+        },
+        {
+          "name": "current-version",
+          "type": {
+            "kind": "scalar",
+            "name": "String"
+          }
+        },
+        {
+          "name": "available-version",
+          "type": {
+            "element": {
+              "kind": "scalar",
+              "name": "String"
+            },
+            "kind": "optional"
+          }
+        },
+        {
+          "name": "build",
+          "type": {
+            "element": {
+              "kind": "scalar",
+              "name": "Int64"
+            },
+            "kind": "optional"
+          }
+        },
+        {
+          "name": "size-bytes",
+          "type": {
+            "element": {
+              "kind": "scalar",
+              "name": "Int64"
+            },
+            "kind": "optional"
+          }
+        },
+        {
+          "name": "error",
+          "type": {
+            "element": {
+              "kind": "scalar",
+              "name": "String"
+            },
+            "kind": "optional"
+          }
+        }
+      ],
+      "name": "UpdateCheck"
+    },
+    {
+      "fields": [
+        {
+          "name": "phase",
+          "type": {
+            "kind": "scalar",
+            "name": "String"
+          }
+        },
+        {
+          "name": "percent",
+          "type": {
+            "kind": "scalar",
+            "name": "Int64"
+          }
+        },
+        {
+          "name": "message",
+          "type": {
+            "element": {
+              "kind": "scalar",
+              "name": "String"
+            },
+            "kind": "optional"
+          }
+        },
+        {
+          "name": "available-version",
+          "type": {
+            "element": {
+              "kind": "scalar",
+              "name": "String"
+            },
+            "kind": "optional"
+          }
+        },
+        {
+          "name": "downloaded-path",
+          "type": {
+            "element": {
+              "kind": "scalar",
+              "name": "String"
+            },
+            "kind": "optional"
+          }
+        }
+      ],
+      "name": "UpdateState"
+    }
+  ],
+  "rpcs": [
+    {
+      "arguments": [
+        {
+          "name": "id",
+          "type": {
+            "kind": "scalar",
+            "name": "Int64"
+          }
+        }
+      ],
+      "name": "abandon-cue",
+      "result": {
+        "kind": "scalar",
+        "name": "Void"
+      }
+    },
+    {
+      "arguments": [
+        {
+          "name": "id",
+          "type": {
+            "kind": "scalar",
+            "name": "Int64"
+          }
+        }
+      ],
+      "name": "acknowledge-cue",
+      "result": {
+        "kind": "scalar",
+        "name": "Void"
+      }
+    },
+    {
+      "arguments": [
+        {
+          "name": "id",
+          "type": {
+            "kind": "scalar",
+            "name": "Int64"
+          }
+        },
+        {
+          "name": "kinds",
+          "type": {
+            "element": {
+              "kind": "record",
+              "name": "ReminderKind"
+            },
+            "kind": "list"
+          }
+        }
+      ],
+      "name": "acknowledge-cue-confirmed",
+      "result": {
+        "element": {
+          "kind": "record",
+          "name": "ReminderKind"
+        },
+        "kind": "list"
+      }
+    },
+    {
+      "arguments": [
+        {
+          "name": "id",
+          "type": {
+            "kind": "scalar",
+            "name": "Int64"
+          }
+        },
+        {
+          "name": "kinds",
+          "type": {
+            "element": {
+              "kind": "record",
+              "name": "ReminderKind"
+            },
+            "kind": "list"
+          }
+        }
+      ],
+      "name": "acknowledge-cue-kinds",
+      "result": {
+        "kind": "scalar",
+        "name": "Void"
+      }
+    },
+    {
+      "arguments": [],
+      "name": "check-updates",
+      "result": {
+        "kind": "record",
+        "name": "UpdateCheck"
+      }
+    },
+    {
+      "arguments": [
+        {
+          "name": "id",
+          "type": {
+            "kind": "scalar",
+            "name": "Int64"
+          }
+        }
+      ],
+      "name": "cue-displayed",
+      "result": {
+        "kind": "scalar",
+        "name": "Void"
+      }
+    },
+    {
+      "arguments": [
+        {
+          "name": "id",
+          "type": {
+            "kind": "scalar",
+            "name": "Int64"
+          }
+        }
+      ],
+      "name": "dismiss-cue",
+      "result": {
+        "kind": "scalar",
+        "name": "Void"
+      }
+    },
+    {
+      "arguments": [],
+      "name": "flush-now",
+      "result": {
+        "kind": "scalar",
+        "name": "Void"
+      }
+    },
+    {
+      "arguments": [],
+      "name": "get-autostart",
+      "result": {
+        "kind": "scalar",
+        "name": "Bool"
+      }
+    },
+    {
+      "arguments": [],
+      "name": "get-data-dir",
+      "result": {
+        "kind": "scalar",
+        "name": "String"
+      }
+    },
+    {
+      "arguments": [],
+      "name": "get-diagnostics",
+      "result": {
+        "kind": "scalar",
+        "name": "String"
+      }
+    },
+    {
+      "arguments": [
+        {
+          "name": "days",
+          "type": {
+            "kind": "scalar",
+            "name": "Int64"
+          }
+        }
+      ],
+      "name": "get-history",
+      "result": {
+        "element": {
+          "kind": "record",
+          "name": "DayStats"
+        },
+        "kind": "list"
+      }
+    },
+    {
+      "arguments": [],
+      "name": "get-sync-dir",
+      "result": {
+        "kind": "scalar",
+        "name": "String"
+      }
+    },
+    {
+      "arguments": [],
+      "name": "get-update-state",
+      "result": {
+        "kind": "record",
+        "name": "UpdateState"
+      }
+    },
+    {
+      "arguments": [],
+      "name": "initialize",
+      "result": {
+        "kind": "scalar",
+        "name": "Void"
+      }
+    },
+    {
+      "arguments": [],
+      "name": "pause-1h",
+      "result": {
+        "kind": "scalar",
+        "name": "Void"
+      }
+    },
+    {
+      "arguments": [],
+      "name": "prepare-update-install",
+      "result": {
+        "kind": "scalar",
+        "name": "String"
+      }
+    },
+    {
+      "arguments": [],
+      "name": "resume",
+      "result": {
+        "kind": "scalar",
+        "name": "Void"
+      }
+    },
+    {
+      "arguments": [
+        {
+          "name": "enabled",
+          "type": {
+            "kind": "scalar",
+            "name": "Bool"
+          }
+        }
+      ],
+      "name": "set-autostart",
+      "result": {
+        "kind": "scalar",
+        "name": "Void"
+      }
+    },
+    {
+      "arguments": [
+        {
+          "name": "value",
+          "type": {
+            "kind": "record",
+            "name": "ReminderConfig"
+          }
+        }
+      ],
+      "name": "set-config",
+      "result": {
+        "kind": "scalar",
+        "name": "Void"
+      }
+    },
+    {
+      "arguments": [
+        {
+          "name": "path",
+          "type": {
+            "kind": "scalar",
+            "name": "String"
+          }
+        }
+      ],
+      "name": "set-data-dir",
+      "result": {
+        "kind": "scalar",
+        "name": "Void"
+      }
+    },
+    {
+      "arguments": [
+        {
+          "name": "character-surface-supported",
+          "type": {
+            "kind": "scalar",
+            "name": "Bool"
+          }
+        },
+        {
+          "name": "reduce-motion",
+          "type": {
+            "kind": "scalar",
+            "name": "Bool"
+          }
+        }
+      ],
+      "name": "set-host-capability",
+      "result": {
+        "kind": "scalar",
+        "name": "Void"
+      }
+    },
+    {
+      "arguments": [
+        {
+          "name": "path",
+          "type": {
+            "kind": "scalar",
+            "name": "String"
+          }
+        }
+      ],
+      "name": "set-install-dir",
+      "result": {
+        "kind": "scalar",
+        "name": "Void"
+      }
+    },
+    {
+      "arguments": [
+        {
+          "name": "enabled",
+          "type": {
+            "kind": "scalar",
+            "name": "Bool"
+          }
+        }
+      ],
+      "name": "set-quiet",
+      "result": {
+        "kind": "scalar",
+        "name": "Void"
+      }
+    },
+    {
+      "arguments": [
+        {
+          "name": "path",
+          "type": {
+            "kind": "scalar",
+            "name": "String"
+          }
+        }
+      ],
+      "name": "set-sync-dir",
+      "result": {
+        "kind": "scalar",
+        "name": "Void"
+      }
+    },
+    {
+      "arguments": [
+        {
+          "name": "enabled",
+          "type": {
+            "kind": "scalar",
+            "name": "Bool"
+          }
+        }
+      ],
+      "name": "set-system-inactive",
+      "result": {
+        "kind": "scalar",
+        "name": "Void"
+      }
+    },
+    {
+      "arguments": [
+        {
+          "name": "id",
+          "type": {
+            "kind": "scalar",
+            "name": "Int64"
+          }
+        }
+      ],
+      "name": "snooze-cue",
+      "result": {
+        "kind": "scalar",
+        "name": "Void"
+      }
+    },
+    {
+      "arguments": [],
+      "name": "start-update-download",
+      "result": {
+        "kind": "scalar",
+        "name": "Void"
+      }
+    }
+  ],
+  "rvt-protocol": 1,
+  "states": [
+    {
+      "name": "active-config",
+      "type": {
+        "kind": "record",
+        "name": "ReminderConfig"
+      }
+    },
+    {
+      "name": "cue-outcomes",
+      "type": {
+        "element": {
+          "kind": "record",
+          "name": "CueOutcomeTotals"
+        },
+        "kind": "list"
+      }
+    },
+    {
+      "name": "loops",
+      "type": {
+        "element": {
+          "kind": "record",
+          "name": "LoopInfo"
+        },
+        "kind": "list"
+      }
+    },
+    {
+      "name": "paused",
+      "type": {
+        "kind": "record",
+        "name": "PauseState"
+      }
+    },
+    {
+      "name": "pending-cues",
+      "type": {
+        "element": {
+          "kind": "record",
+          "name": "HealthCue"
+        },
+        "kind": "list"
+      }
+    },
+    {
+      "name": "today",
+      "type": {
+        "kind": "record",
+        "name": "DayStats"
+      }
+    }
+  ]
+}
