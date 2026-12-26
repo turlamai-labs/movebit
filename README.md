@@ -53,7 +53,7 @@ The Racket runtime is statically linked into each host — no external interpret
 
 ## Install
 
-Grab your build from [Releases](https://github.com/turlamai-labs/movebit/releases/latest):
+Grab your build from the [product page](https://movebit.jrtx.site/), which serves installers through `dl.jrtx.site` ([GitHub Releases](https://github.com/turlamai-labs/movebit/releases/latest) is the fallback and carries the release notes):
 
 | Platform | Portable archive | Installer |
 | --- | --- | --- |
