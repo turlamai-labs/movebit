@@ -53,7 +53,7 @@ Racket 运行时静态链接进宿主——不依赖外部解释器、没有 .NE
 
 ## 安装
 
-从 [Releases](https://github.com/turlamai-labs/movebit/releases/latest) 下载：
+从[产品页](https://movebit.jrtx.site/)下载——安装包经 `dl.jrtx.site` 中转，无法访问时回退到 [GitHub Releases](https://github.com/turlamai-labs/movebit/releases/latest)，发布说明也在那里：
 
 | 平台 | 便携压缩包 | 安装器 |
 | --- | --- | --- |

@@ -10,7 +10,7 @@ Current public preview: source-available under BUSL-1.1 (MIT change date) and no
 
 ## Platforms and installation
 
-Official releases target Windows x64 and macOS (Apple silicon and Intel); Linux desktop support was retired in the 0.1.0 restart (issue #169). Every platform ships a portable archive; Windows adds an MSI and macOS a DMG. Use the [official Releases](https://github.com/turlamai-labs/movebit/releases), select an explicitly listed OS/architecture asset, and check the release's `SHA256SUMS` file. Preview assets may lack publisher signing or notarization; do not disable system-wide security protections to install them.
+Official releases target Windows x64 and macOS (Apple silicon and Intel); Linux desktop support was retired in the 0.1.0 restart (issue #169). Every platform ships a portable archive; Windows adds an MSI and macOS a DMG. Download from the [product page](https://movebit.jrtx.site/), which serves the files through `dl.jrtx.site`, or from [official Releases](https://github.com/turlamai-labs/movebit/releases) when that host is unreachable; select an explicitly listed OS/architecture asset and check the release's `SHA256SUMS` file. Preview assets may lack publisher signing or notarization; do not disable system-wide security protections to install them.
 
 Platform notes: idle detection uses the native desktop APIs (GetLastInputInfo / CoreGraphics).
 
@@ -52,7 +52,7 @@ Optional cross-device statistics use a separate record-exchange directory. Set `
 
 ## Network, keys and privacy
 
-Reminder and accounting work is local. Update checks and release downloads contact GitHub Releases only. There is no account, no telemetry, no keystroke recording — idle detection asks the OS how long ago the last input was, nothing more. Mubi's panel never reads input.
+Reminder and accounting work is local. Update checks and release downloads go to dl.jrtx.site (the family download edge in front of GitHub Releases) and fall back to GitHub Releases; nothing else is contacted. There is no account, no telemetry, no keystroke recording — idle detection asks the OS how long ago the last input was, nothing more. Mubi's panel never reads input.
 
 ## Updates and removal
 
