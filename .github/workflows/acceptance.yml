@@ -20,12 +20,10 @@ concurrency:
 jobs:
   windows:
     name: Windows packaged WinUI acceptance
-    runs-on: windows-latest
+    runs-on: [self-hosted, windows, x64]
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
-      - uses: Bogdanp/setup-racket@v1.16
-        with: {version: '9.3', architecture: x64, distribution: full, variant: CS}
       - name: Export trusted Mozilla CA roots for Windows Racket
         shell: pwsh
         run: |
@@ -102,10 +100,10 @@ jobs:
           sw_vers
           xcodebuild -version
       - uses: actions/checkout@v7
-      - name: Use Racket on the shared macOS runner
+      - name: Use the Racket preinstalled on the shared runner
         shell: bash
         run: |
-          # Racket is preinstalled in the VMPal macOS virtual machine; packages
+          # Racket is preinstalled on every shared self-hosted runner. packages
           # an earlier job linked into its workspace are removed first.
           echo "$HOME/tools/racket-9.3/bin" >> "$GITHUB_PATH"
           if [ -d "$HOME/tools/cmake/CMake.app/Contents/bin" ]; then
@@ -164,12 +162,10 @@ jobs:
     # passing on Linux machines. On linux the narrowed manifest applies exactly
     # core-contract + embedded-wire — no native build/package/UI leg exists.
     name: Linux engine acceptance (contract + bridge)
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, linux, x64]
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
-      - uses: Bogdanp/setup-racket@v1.16
-        with: {version: '9.3', architecture: x64, distribution: full, variant: CS}
       - run: raco pkg install --auto --no-docs "https://github.com/turlamai-labs/rivet.git#${RIVET_PIN}"
       # Agent entry point: the operation table and CLI runner (keel).
       - run: raco pkg install --auto --no-docs keel

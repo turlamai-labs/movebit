@@ -18,7 +18,7 @@ permissions:
 jobs:
   merged-only:
     if: github.event_name != 'pull_request_target' || github.event.pull_request.merged == true
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     steps:
       - name: Delete only unchanged local heads of already merged PRs
         uses: actions/github-script@v9
