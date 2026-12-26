@@ -42,7 +42,7 @@ jobs:
 
   release-signing-contract:
     name: Offline Ed25519 release trust-root contract
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     steps:
       - uses: actions/checkout@v7
       - name: Require release signing key validation and negative tests
@@ -57,7 +57,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [[self-hosted, linux, x64], [self-hosted, windows, x64]]
         include:
           # GitHub-hosted macOS minutes are exhausted on the free plan.
           - os: [self-hosted, macos-vmpal]
@@ -67,14 +67,12 @@ jobs:
       - uses: actions/checkout@v7
       - name: Install Racket (CS)
         if: runner.os != 'macOS'
-        uses: Bogdanp/setup-racket@v1.16
-        with:
-          version: stable
-      - name: Use Racket on the shared macOS runner
-        if: runner.os == 'macOS'
+      - name: Install Racket (CS)
+        if: runner.os != 'macOS'
+      - name: Use the Racket preinstalled on the shared runner
         shell: bash
         run: |
-          # Racket is preinstalled in the VMPal macOS virtual machine.
+          # Racket is preinstalled on every shared self-hosted runner.
           version="stable"
           case "$version" in stable|current) version=9.3 ;; esac
           echo "$HOME/tools/racket-$version/bin" >> "$GITHUB_PATH"
@@ -85,11 +83,10 @@ jobs:
           if [ -d "$HOME/tools/openssl/bin" ]; then
             echo "$HOME/tools/openssl/bin" >> "$GITHUB_PATH"
           fi
-      - name: Use Racket on the shared macOS runner
-        if: runner.os == 'macOS'
+      - name: Use the Racket preinstalled on the shared runner
         shell: bash
         run: |
-          # Racket is preinstalled in the VMPal macOS virtual machine; packages
+          # Racket is preinstalled on every shared self-hosted runner. packages
           # an earlier job linked into its workspace are removed first.
           echo "$HOME/tools/racket-9.3/bin" >> "$GITHUB_PATH"
           if [ -d "$HOME/tools/cmake/CMake.app/Contents/bin" ]; then
@@ -167,14 +164,14 @@ jobs:
   # The prototype under design/ is the UI contract; its DOM interaction
   # regression gates prototype and design-test changes like code (issue #177).
   native-companion-art:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     steps:
       - uses: actions/checkout@v7
       - name: Validate native companion path commands
         run: python3 scripts/check-companion-art.py
 
   prototype-interaction:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
@@ -202,11 +199,10 @@ jobs:
     runs-on: [self-hosted, macos-vmpal]
     steps:
       - uses: actions/checkout@v7
-      - name: Use Racket on the shared macOS runner
-        if: runner.os == 'macOS'
+      - name: Use the Racket preinstalled on the shared runner
         shell: bash
         run: |
-          # Racket is preinstalled in the VMPal macOS virtual machine; packages
+          # Racket is preinstalled on every shared self-hosted runner. packages
           # an earlier job linked into its workspace are removed first.
           echo "$HOME/tools/racket-9.3/bin" >> "$GITHUB_PATH"
           if [ -d "$HOME/tools/cmake/CMake.app/Contents/bin" ]; then
@@ -237,15 +233,9 @@ jobs:
           test -f .rivet/stage/res/core.zo
 
   host-windows:
-    runs-on: windows-latest
+    runs-on: [self-hosted, windows, x64]
     steps:
       - uses: actions/checkout@v7
-      - uses: Bogdanp/setup-racket@v1.16
-        with:
-          architecture: x64
-          distribution: full
-          variant: CS
-          version: '9.3'
       - name: Export trusted Mozilla CA roots for Windows Racket
         shell: pwsh
         run: |
