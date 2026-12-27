@@ -236,7 +236,7 @@ desktop.
 - **Move Aside during a cue visit** now cancels the in-flight travel on macOS and Windows, so the character cannot be carried back to its old home.
 - **Windows portable updates** stop safely after a two-minute old-process exit deadline instead of polling indefinitely. Failure to confirm exit leaves the install unchanged, records the unapplied update and never kills the running application. Native Windows coverage includes a real process surviving the update deadline.
 - **Windows portable updates restore and relaunch** the old installation when the OS rejects the new executable, instead of deleting the backup after an unchecked `start` command. Copy retries are bounded, failures retain their original exit code, and failed restores retain the old directory for recovery. Native Windows helper fixtures exercise successful launch, copy failure and rejected-executable recovery.
-- **launchd label migration.** The retired `com.turinglambdaai.movebit` agent is re-registered as `com.turlamai.movebit` on first launch, preserving autostart, without orphaning existing installs.
+- **launchd label migration.** The agent under its retired launchd label is re-registered as `com.turlamai.movebit` on first launch, preserving autostart, without orphaning existing installs.
 
 ### Security
 
