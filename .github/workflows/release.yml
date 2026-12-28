@@ -89,11 +89,8 @@ jobs:
       matrix:
         include:
           - arch: arm64
-            runner: [self-hosted, macos-vmpal]
+            runner: macos-15
             racket-arch: arm64
-          - arch: x64
-            runner: [self-hosted, macos-vmpal]
-            racket-arch: x64
     env:
       # Production signing lights up as soon as the account-level secrets
       # exist (Developer ID p12 + App Store Connect API key) and applies to
@@ -106,28 +103,13 @@ jobs:
       IS_TAG_RELEASE: ${{ startsWith(github.ref, 'refs/tags/v') }}
     steps:
       - uses: actions/checkout@v7
-      - name: Install Racket
-        if: runner.os != 'macOS'
-        uses: Bogdanp/setup-racket@v1.16
+      - uses: Bogdanp/setup-racket@v1.15
         with:
-          architecture: ${{ matrix.racket-arch }}
-          version: stable
+          version: '9.3'
+          architecture: ${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }}
           distribution: full
-      - name: Use Racket on the shared macOS runner
-        if: runner.os == 'macOS'
-        shell: bash
-        run: |
-          # Racket is preinstalled in the VMPal macOS virtual machine.
-          version="stable"
-          case "$version" in stable|current) version=9.3 ;; esac
-          echo "$HOME/tools/racket-$version/bin" >> "$GITHUB_PATH"
-          if [ -d "$HOME/tools/cmake/CMake.app/Contents/bin" ]; then
-            echo "$HOME/tools/cmake/CMake.app/Contents/bin" >> "$GITHUB_PATH"
-          fi
-          # The system openssl is LibreSSL without Ed25519.
-          if [ -d "$HOME/tools/openssl/bin" ]; then
-            echo "$HOME/tools/openssl/bin" >> "$GITHUB_PATH"
-          fi
+          variant: CS
+
       - name: Install pinned Rivet (tag package install)
         run: raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/rivet.git#${{ env.RIVET_PIN }}'
         shell: bash
@@ -326,26 +308,19 @@ jobs:
   release:
     name: Sign manifest + publish
     needs: [macos, windows]
-    runs-on: [self-hosted, macos-vmpal]
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           path: dist
-      - name: Use Racket on the shared macOS runner
-        shell: bash
-        run: |
-          # Racket is preinstalled in the VMPal macOS virtual machine.
-          version="stable"
-          case "$version" in stable|current) version=9.3 ;; esac
-          echo "$HOME/tools/racket-$version/bin" >> "$GITHUB_PATH"
-          if [ -d "$HOME/tools/cmake/CMake.app/Contents/bin" ]; then
-            echo "$HOME/tools/cmake/CMake.app/Contents/bin" >> "$GITHUB_PATH"
-          fi
-          # The system openssl is LibreSSL without Ed25519.
-          if [ -d "$HOME/tools/openssl/bin" ]; then
-            echo "$HOME/tools/openssl/bin" >> "$GITHUB_PATH"
-          fi
+      - uses: Bogdanp/setup-racket@v1.15
+        with:
+          version: '9.3'
+          architecture: ${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }}
+          distribution: full
+          variant: CS
+
       - name: Install pinned Rivet (tag package install)
         run: raco pkg install --auto --no-docs 'https://github.com/turlamai-labs/rivet.git#${{ env.RIVET_PIN }}'
         shell: bash
@@ -363,13 +338,13 @@ jobs:
           python3 scripts/check-release-update-key.py "$KEY_DER"
           bash scripts/make-update-manifest.sh "${{ github.ref_name }}" dist "$KEY_DER"
           rm -f "$KEY_DER"
-      - name: Validate and stage the canonical 6-asset desktop matrix
+      - name: Validate and stage the canonical 4-asset desktop matrix
         run: |
           set -euo pipefail
           VERSION="$(printf '%s' "$GITHUB_REF_NAME" | cut -c2-)"
           mkdir -p public
           for suffix in \
-            macos-arm64.dmg macos-arm64.zip macos-x64.dmg macos-x64.zip \
+            macos-arm64.dmg macos-arm64.zip \
             windows-x64.msi windows-x64.zip; do
             name="movebit-$VERSION-$suffix"
             test -s "dist/$name" || { echo "::error::Missing or empty release asset $name"; exit 1; }
@@ -380,7 +355,7 @@ jobs:
           cd public
           shasum -a 256 movebit-* | LC_ALL=C sort -k2 > SHA256SUMS
           shasum -a 256 --check SHA256SUMS
-          test "$(grep -c '^' SHA256SUMS)" -eq 6
+          test "$(grep -c '^' SHA256SUMS)" -eq 4
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
