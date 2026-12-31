@@ -6,6 +6,8 @@ on:
   pull_request:
     paths-ignore: ["README.md", "README.zh-CN.md", "site/family.css", "site/family.js", "site/site-kit.version"]
 
+  schedule:
+    - cron: "0 6 * * *"
 permissions:
   contents: read
 
@@ -23,6 +25,7 @@ concurrency:
 jobs:
   shared-app-icon:
     runs-on: macos-latest
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'macos')
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
@@ -145,6 +148,7 @@ jobs:
 
   menu-placement-geometry:
     runs-on: macos-latest
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'macos')
     steps:
       - uses: actions/checkout@v7
       - name: Test actual production menu positioning geometry
@@ -154,6 +158,7 @@ jobs:
 
   host-macos:
     runs-on: macos-latest
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'macos')
     steps:
       - uses: actions/checkout@v7
       - uses: Bogdanp/setup-racket@v1.16
