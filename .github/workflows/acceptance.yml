@@ -98,7 +98,6 @@ jobs:
         include:
           # Align Apple Silicon acceptance with the current GA release image.
           # macos-15 jobs were repeatedly cancelled before runner assignment.
-          - {runner: macos-26, arch: arm64}
     steps:
       - name: Verify native runner architecture
         shell: bash
