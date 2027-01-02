@@ -1,8 +1,10 @@
 name: Product Acceptance
 on:
   push:
+    paths-ignore: ["README.md", "README.zh-CN.md", "site/family.css", "site/family.js", "site/site-kit.version"]
     branches: [main]
   pull_request:
+    paths-ignore: ["README.md", "README.zh-CN.md", "site/family.css", "site/family.js", "site/site-kit.version"]
     # Stacked update candidates need their own native acceptance before
     # integration into another feature branch, as main-bound PRs do.
 permissions:
@@ -85,41 +87,31 @@ jobs:
             !.rivet/acceptance/**/data/**
             !.rivet/acceptance/**/data.*/**
             !.rivet/acceptance/**/macos-ax
-          if-no-files-found: warn
+          if-no-files-found: error
   macos:
-    name: macOS packaged SwiftUI acceptance (arm64)
-    # The shared macOS runner lives in a self-hosted virtual machine.
-    runs-on: [self-hosted, macos-vmpal]
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork == false
+    name: macOS packaged SwiftUI acceptance (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Align Apple Silicon acceptance with the current GA release image.
+          # macos-15 jobs were repeatedly cancelled before runner assignment.
     steps:
       - name: Verify native runner architecture
         shell: bash
         run: |
+          expected="${{ matrix.arch }}"
+          [[ "$expected" != x64 ]] || expected=x86_64
           actual="$(uname -m)"
-          printf 'Expected native architecture: arm64; actual: %s\n' "$actual"
-          [[ "$actual" == arm64 ]]
+          printf 'Expected native architecture: %s; actual: %s\n' "$expected" "$actual"
+          [[ "$actual" == "$expected" ]]
           sw_vers
           xcodebuild -version
       - uses: actions/checkout@v7
-      - name: Use Racket on the shared macOS runner
-        shell: bash
-        run: |
-          # Racket is preinstalled in the VMPal macOS virtual machine; packages
-          # an earlier job linked into its workspace are removed first.
-          echo "$HOME/tools/racket-9.3/bin" >> "$GITHUB_PATH"
-          if [ -d "$HOME/tools/cmake/CMake.app/Contents/bin" ]; then
-            echo "$HOME/tools/cmake/CMake.app/Contents/bin" >> "$GITHUB_PATH"
-          fi
-          # The system openssl is LibreSSL without Ed25519.
-          if [ -d "$HOME/tools/openssl/bin" ]; then
-            echo "$HOME/tools/openssl/bin" >> "$GITHUB_PATH"
-          fi
-          for scope in installation user; do
-            for pkg in rivet keel; do
-              "$HOME/tools/racket-9.3/bin/raco" pkg uninstall --force --batch --no-setup --scope "$scope" "$pkg" >/dev/null 2>&1 || true
-            done
-          done
+      - uses: Bogdanp/setup-racket@v1.16
+        with: {version: '9.3', architecture: '${{ matrix.arch }}', distribution: full, variant: CS}
       - run: raco pkg install --auto --no-docs "https://github.com/turlamai-labs/rivet.git#${RIVET_PIN}"
       # Agent entry point: the operation table and CLI runner (keel).
       - run: raco pkg install --auto --no-docs keel
@@ -132,7 +124,7 @@ jobs:
           set -euo pipefail
           version="$(tr -d '[:space:]' < VERSION)"
           mkdir -p .rivet/candidate
-          archive=".rivet/candidate/movebit-$version-macos-arm64-qa.zip"
+          archive=".rivet/candidate/movebit-$version-macos-${{ matrix.arch }}-qa.zip"
           test -d dist/movebit.app
           /usr/bin/ditto -c -k --norsrc --keepParent dist/movebit.app "$archive"
           scratch="$(mktemp -d)"
@@ -143,21 +135,21 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'release/v')
         with:
-          name: movebit-qa-macos-arm64
+          name: movebit-qa-macos-${{ matrix.arch }}
           path: .rivet/candidate/
           if-no-files-found: error
           retention-days: 14
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: 'movebit-acceptance-macos-arm64'
+          name: 'movebit-acceptance-macos-${{ matrix.arch }}'
           # Keep test evidence without the temporary profile or compiled AX helper.
           path: |
             .rivet/acceptance/
             !.rivet/acceptance/**/data/**
             !.rivet/acceptance/**/data.*/**
             !.rivet/acceptance/**/macos-ax
-          if-no-files-found: warn
+          if-no-files-found: error
   engine-linux:
     # Issue #169: the product ships macOS + Windows only, but the engine-layer
     # acceptance suites (contract, bridge) stay platform-neutral and must keep
@@ -173,7 +165,13 @@ jobs:
       - run: raco pkg install --auto --no-docs "https://github.com/turlamai-labs/rivet.git#${RIVET_PIN}"
       # Agent entry point: the operation table and CLI runner (keel).
       - run: raco pkg install --auto --no-docs keel
-      - run: raco rivet acceptance --json
+      - name: Save the Linux engine acceptance report
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .rivet/acceptance
+          raco rivet acceptance --json | tee .rivet/acceptance/engine.json
+          jq -e '.platform == "linux" and .status == "pass" and .failed == 0 and .passed >= 2 and .["dry-run"] == false' .rivet/acceptance/engine.json
       - uses: actions/upload-artifact@v7
         if: always()
-        with: {name: movebit-acceptance-engine-linux, path: .rivet/acceptance/, if-no-files-found: warn}
+        with: {name: movebit-acceptance-engine-linux, path: .rivet/acceptance/engine.json, if-no-files-found: error}
