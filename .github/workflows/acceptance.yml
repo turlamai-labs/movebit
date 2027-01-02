@@ -7,6 +7,8 @@ on:
     paths-ignore: ["README.md", "README.zh-CN.md", "site/family.css", "site/family.js", "site/site-kit.version"]
     # Stacked update candidates need their own native acceptance before
     # integration into another feature branch, as main-bound PRs do.
+  schedule:
+    - cron: "51 6 * * *"
 permissions:
   contents: read
 env:
@@ -91,6 +93,7 @@ jobs:
   macos:
     name: macOS packaged SwiftUI acceptance (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'macos')
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -98,6 +101,7 @@ jobs:
         include:
           # Align Apple Silicon acceptance with the current GA release image.
           # macos-15 jobs were repeatedly cancelled before runner assignment.
+          - {runner: macos-26, arch: arm64}
     steps:
       - name: Verify native runner architecture
         shell: bash
