@@ -103,7 +103,7 @@ jobs:
       IS_TAG_RELEASE: ${{ startsWith(github.ref, 'refs/tags/v') }}
     steps:
       - uses: actions/checkout@v7
-      - uses: Bogdanp/setup-racket@v1.15
+      - uses: Bogdanp/setup-racket@v1.16
         with:
           version: '9.3'
           architecture: ${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }}
@@ -314,7 +314,7 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           path: dist
-      - uses: Bogdanp/setup-racket@v1.15
+      - uses: Bogdanp/setup-racket@v1.16
         with:
           version: '9.3'
           architecture: ${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }}
